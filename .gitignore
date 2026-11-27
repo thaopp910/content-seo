@@ -1,3 +1,5 @@
 
 # WordPress publish payloads (temporary)
 articles/*.wp.txt
+articles/*.wp.html
+articles/*.wp.json

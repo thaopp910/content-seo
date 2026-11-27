@@ -13,7 +13,7 @@ Take an article that `seo-article` already produced and build it as a WordPress 
 
 | Key | Default | Meaning |
 |---|---|---|
-| `site` | empty | WordPress base URL, e.g. `https://example.com`. If empty, ask the user once and write it into `config.json`. |
+| `site` | `https://root-ai.com` | WordPress base URL. If empty, ask the user once and write it into `config.json`. |
 | `status` | `draft` | Never publish live unless the user says so in this conversation. |
 | `seo_plugin` | `rank-math` | Where the meta description goes. |
 | `editor` | `block` | Gutenberg. |
@@ -37,9 +37,17 @@ The body HTML on purpose has no meta description line, no H1, and no featured im
 1. `mcp__chrome__chrome_status`. If it is not connected, run the `ccchrome` skill first.
 2. `mcp__chrome__navigate` to `<site>/wp-admin/`.
 3. If the URL lands on `wp-login.php`, stop and ask the user to log in in that tab, then continue. Never type credentials.
-4. Confirm the user can publish: `mcp__chrome__javascript_eval` with
-   `JSON.stringify({user: document.body.className.match(/\buser-[\w-]+/)?.[0], admin: location.pathname})`
-   is enough as a sanity check that wp-admin rendered.
+4. Confirm the account and its rights:
+   `wp.apiFetch({path: '/wp/v2/users/me?context=edit'}).then(u => JSON.stringify({id: u.id, roles: u.roles, caps: Object.keys(u.capabilities)}))`
+
+On root-ai.com the account is **Silvia Heart, role `author`** (WordPress 6.9). That means:
+- `upload_files`, `edit_posts`, `publish_posts`, `delete_posts` are there, so uploading, drafting and cleanup all work.
+- No `manage_categories`, so an existing category can be assigned but a new one cannot be created. Ask the user to add it themselves.
+- The admin menu shows no Rank Math entry for this role, but Rank Math is installed and its editor panel and data store work.
+
+`wp.apiFetch` is available on every wp-admin page here and carries the REST nonce. A plain
+`fetch('/wp-json/wp/v2/...')` without the nonce comes back `401 rest_not_logged_in`, so always go
+through `wp.apiFetch` for REST, and keep plain `fetch` for reading the uploaded payload file only.
 
 ## 3. Upload the two images and the payload
 
@@ -49,21 +57,19 @@ The browser uploader is the deterministic path. For each of the three files (fea
 2. `mcp__chrome__upload_file` with selector `#async-upload` and the absolute path from the JSON
 3. `mcp__chrome__click` on `#html-upload` and wait for the page to load
 
+Both selectors are confirmed on root-ai.com, where the upload limit is 4 GB. If a security plugin
+rejects the `.txt` payload, use the code editor fallback in step 4 instead.
+
 The `.txt` payload is a temporary file that the admin page fetches same-origin. Delete that attachment in step 6. The user's media library is a live library: do not delete anything else.
 
 Then collect the IDs and URLs in one call on the same page:
 
 ```js
-(async () => {
-  const q = s => wp.apiFetch
-    ? wp.apiFetch({path: `/wp/v2/media?search=${encodeURIComponent(s)}&per_page=20&orderby=id&order=desc`})
-    : fetch(`/wp-json/wp/v2/media?search=${encodeURIComponent(s)}&per_page=20&orderby=id&order=desc`, {credentials: 'same-origin'}).then(r => r.json());
-  const r = await q('<slug>');
-  return JSON.stringify(r.map(m => ({id: m.id, slug: m.slug, url: m.source_url})));
-})()
+wp.apiFetch({path: '/wp/v2/media?search=<slug>&per_page=20&orderby=id&order=desc'})
+  .then(r => JSON.stringify(r.map(m => ({id: m.id, slug: m.slug, url: m.source_url}))))
 ```
 
-`wp.apiFetch` may not be loaded on media pages, hence the fallback. Pick the newest match for each file by its slug: `<slug>-featured` (featured image), `<slug>` (body image), `<slug>-wp` or similar for the `.txt`. If a slug came back with a `-1`, `-2` suffix, an older copy already existed, so use the one you just uploaded (highest id).
+Pick the newest match for each file by its slug: `<slug>-featured` (featured image), `<slug>` (body image), `<slug>-wp` or similar for the `.txt`. If a slug came back with a `-1`, `-2` suffix, an older copy already existed, so use the one you just uploaded (highest id).
 
 Now regenerate the HTML so the body image points at the Media Library copy, and re-upload the payload with that fix:
 
@@ -96,6 +102,11 @@ Upload the refreshed `<slug>.wp.txt` the same way (WordPress keeps the older one
 Check the result before moving on:
 - `bad` must be empty. If not, report it instead of saving.
 - `kinds` should contain `core/heading`, `core/paragraph`, `core/list`, `core/table`, `core/image`.
+- A `core/html` block means some HTML did not map to a real block. Verified on WordPress 6.9: a
+  plain `<table>` becomes `core/table`, while wrapping it in `<figure class="wp-block-table">`
+  degrades it to `core/html`. A plain `<figure><img class="wp-image-ID"><figcaption>` becomes a
+  clean `core/image` carrying url, alt, caption and the attachment id. `prepare_post.py` emits
+  exactly that markup, so do not "improve" it with wp-block classes or width attributes.
 - `blocks` should be roughly the number of paragraphs plus headings, so a 1,000 word article gives about 40 to 55.
 
 If the fetch fails (a plugin blocked the `.txt`, or the file 404s), fall back to filling the code editor by hand: press `Cmd + Shift + Alt + M` (`mcp__chrome__press_key` with key `m` and modifiers `["meta","shift","alt"]`), then `mcp__chrome__fill` on `.editor-post-text-editor` with the contents of `<slug>.wp.html`, then run the `rawHandler` + `resetBlocks` lines above on `wp.data.select('core/editor').getEditedPostContent()`. Pasting with `Cmd + V` does not work, the key event never reaches the clipboard.
@@ -104,22 +115,31 @@ If the fetch fails (a plugin blocked the `.txt`, or the file 404s), fall back to
 
 Rank Math first, through its own store:
 
+The `rank-math` store exists on root-ai.com with these actions confirmed: `updateDescription`,
+`updateSerpDescription`, `updateKeywords`, `updateSelectedKeyword`, and the matching `get*`
+selectors.
+
 ```js
 (() => {
-  const d = wp.data.dispatch('rank-math');
+  const d = wp.data.dispatch('rank-math'), s = wp.data.select('rank-math');
   if (!d) return 'no-store';
-  d.updateDescription && d.updateDescription('<meta description>');
-  d.updateKeywords && d.updateKeywords('<main keyword>');
-  const s = wp.data.select('rank-math');
-  return JSON.stringify({desc: s.getDescription && s.getDescription(), kw: s.getKeywords && s.getKeywords()});
+  d.updateDescription('<meta description>');
+  d.updateSerpDescription && d.updateSerpDescription('<meta description>');
+  d.updateKeywords('<main keyword>');
+  d.updateSelectedKeyword && d.updateSelectedKeyword('<main keyword>');
+  return JSON.stringify({desc: s.getDescription(), serp: s.getSerpDescription && s.getSerpDescription(), kw: s.getKeywords()});
 })()
 ```
 
-Verify the values came back. If the store is missing or the values stay empty, do it in the UI: click the **Rank Math SEO** button in the editor top bar, use `mcp__chrome__find` for "Edit Snippet", click it, then `mcp__chrome__fill` the Description field. Always confirm with a screenshot that the snippet preview shows the description.
+Which of the two description actions Rank Math actually saves is not confirmed yet, so set both,
+then open the **Rank Math SEO** panel in the editor and check the snippet preview before saving.
+If the store route leaves the field empty, fill it in the UI: open that panel, `mcp__chrome__find`
+for "Edit Snippet", click it, then `mcp__chrome__fill` the Description field. Always confirm with a
+screenshot that the snippet preview shows the description.
 
-Set a category only if the user named one: open the sidebar Categories panel and tick it, or
-`wp.data.dispatch('core/editor').editPost({categories: [<id>]})` after looking the id up with
-`wp.apiFetch({path: '/wp/v2/categories?search=<name>'})`.
+Set a category only if the user named one: `wp.data.dispatch('core/editor').editPost({categories: [<id>]})`
+after looking the id up with `wp.apiFetch({path: '/wp/v2/categories?search=<name>'})`. The author
+role cannot create a category, so if the name does not exist, say so instead of guessing a close one.
 
 ## 6. Save, verify, clean up
 

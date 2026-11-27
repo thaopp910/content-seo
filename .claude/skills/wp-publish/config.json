@@ -1,8 +1,10 @@
 {
-  "site": "",
+  "site": "https://root-ai.com",
   "status": "draft",
   "seo_plugin": "rank-math",
   "editor": "block",
   "images": "upload",
-  "default_category": null
+  "default_category": null,
+  "wp_version": "6.9",
+  "role": "author"
 }

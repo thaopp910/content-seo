@@ -40,14 +40,15 @@ def plain(s):
     return s.replace("**", "").replace("*", "").strip()
 
 
-def figure(src, alt, caption, img_id=None, width=None):
-    cls = "wp-block-image size-large"
+def figure(src, alt, caption, img_id=None):
+    """Plain <figure> on purpose: Gutenberg's rawHandler turns it into a clean core/image
+    block, and reads the attachment id back out of the wp-image-<id> class. A
+    wp-block-image class or a width attribute only ends up duplicated in the block."""
     img_cls = f' class="wp-image-{img_id}"' if img_id else ""
-    w = f' width="{width}"' if width else ""
     cap = f"<figcaption>{inl(caption)}</figcaption>" if caption else ""
     return (
-        f'<figure class="{cls}"><img src="{html.escape(src, quote=True)}" '
-        f'alt="{html.escape(alt, quote=True)}"{img_cls}{w}/>{cap}</figure>'
+        f'<figure><img src="{html.escape(src, quote=True)}" '
+        f'alt="{html.escape(alt, quote=True)}"{img_cls}/>{cap}</figure>'
     )
 
 
@@ -104,7 +105,7 @@ def render(body, images, urls):
             if idx > 0:
                 img = images[idx]
                 src = urls.get("body_url") or img["src"]
-                out.append(figure(src, img["alt"], img["caption"], urls.get("body_id"), 800))
+                out.append(figure(src, img["alt"], img["caption"], urls.get("body_id")))
             i += 1
             continue
         m = re.match(r"(#{2,3}) (.*)", l)
@@ -119,14 +120,14 @@ def render(body, images, urls):
                 if not re.match(r"\|[-| :]+\|$", body[i]):
                     rows.append([c.strip() for c in body[i].strip("|").split("|")])
                 i += 1
-            t = "<figure class=\"wp-block-table\"><table>"
+            t = "<table>"
             if rows:
                 t += "<thead><tr>" + "".join(f"<th>{inl(c)}</th>" for c in rows[0]) + "</tr></thead>"
                 t += "<tbody>"
                 for r in rows[1:]:
                     t += "<tr>" + "".join(f"<td>{inl(c)}</td>" for c in r) + "</tr>"
                 t += "</tbody>"
-            out.append(t + "</table></figure>")
+            out.append(t + "</table>")
             continue
         if l.startswith("- ") or re.match(r"\d+\. ", l):
             ol = not l.startswith("- ")

@@ -100,6 +100,18 @@ A free delivery near me offer usually covers one line: the delivery fee. Most ot
 
 In addition, a restaurant without the membership icon charges its normal fee, even to members.
 
+So how much does a free delivery near me perk actually save? Here is an example $30 restaurant order on DoorDash. It assumes a $3.99 delivery fee and a 15% service fee, both common levels. DoorDash's Canadian help page cuts that fee to 5% on most eligible DashPass orders.
+
+| Line item | Without DashPass | With DashPass |
+|---|---|---|
+| Food subtotal | $30.00 | $30.00 |
+| Delivery fee | $3.99 | $0.00 |
+| Service fee | $4.50 (15%) | $1.50 (5%) |
+| Tip | $5.00 | $5.00 |
+| Total before tax | $43.49 | $36.50 |
+
+That is about $7 saved on one order. US service fees vary, so your numbers will differ. Still, the membership trims fees, while food and tip stay the same.
+
 ## Which Hidden Service Fees Still Apply to Free Delivery Orders?
 
 A $0 delivery fee does not guarantee a cheap order. However, most extra costs are easy to spot by name.
@@ -116,7 +128,7 @@ As a result, a free delivery near me deal can still cost more than a direct orde
 
 ## How to Qualify for Free Delivery?
 
-Every free delivery near me offer has conditions, and each order must clear them before the $0 fee appears. Run through this list at checkout:
+Every free delivery near me offer has conditions. Run through this list at checkout:
 
 1. Pick a store with the membership icon, such as the purple DashPass icon.
 2. Reach the subtotal minimum before taxes and fees.
@@ -125,6 +137,15 @@ Every free delivery near me offer has conditions, and each order must clear them
 5. Check that the delivery fee line reads $0.
 
 If the fee still shows, the order is likely ineligible. DoorDash says a missed store minimum is the most common cause.
+
+Minimums also differ by service, so match the plan to how you order:
+
+- **Small restaurant orders:** DashPass, with minimums as low as $10 in some cities, or Uber One at $15.
+- **Prime members:** Uber Eats through Amazon at $25, at no extra cost.
+- **Small grocery runs:** Instacart+, which starts at $10.
+- **Big weekly hauls:** Walmart+ or Target Circle 360, both at $35.
+
+Trials need care too. DoorDash and Instacart roll a free trial into a paid plan unless you cancel. Meanwhile, canceling a DashPass trial ends the benefits right away, so cancel after your last free delivery near me order.
 
 ## FAQs
 

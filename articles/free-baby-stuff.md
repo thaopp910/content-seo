@@ -118,7 +118,7 @@ Most free baby stuff is consumable, since brands hope you keep buying it. Durabl
 | Books | Imagination Library |
 | Breast pump | Health insurance or Medicaid |
 
-HealthCare.gov says most health plans must cover a breast pump. A 2021 KFF survey also found most responding state Medicaid programs cover them. Free baby stuff for new moms often starts with that call.
+HealthCare.gov says most health plans must cover one with no cost sharing. A 2021 KFF survey also found most responding state Medicaid programs cover them, though some need prior approval. However, plans can limit the pump type, and accessories are often excluded. Free baby stuff for new moms often starts with that call, so make it in the third trimester.
 
 ## How Do Registry Freebies Usually Work?
 
@@ -131,29 +131,33 @@ Registry boxes are the quickest free baby stuff for most parents. However, each 
 | Babylist | 3 outside items, 40% checklist | $30 | $8.95 plus tax |
 | Walmart | 20, active 7 days | Over $25 | Free |
 
-Purchases by friends and family usually count. So, here is how to get free baby stuff cheaply: open registries early and share them before the shower.
+Amazon ignores tax, shipping, gift cards, and Prime fees when it counts the $10. Meanwhile, Babylist only ships when the due date is under nine months away, or the baby arrived less than four weeks ago.
+
+Purchases by friends and family usually count. So, here is how to get free baby stuff cheaply: open registries early and share them before the shower. Choose Amazon or Walmart if you want free shipping.
 
 ## How to Avoid Baby Freebie Scams?
 
 Fake free baby stuff offers copy real brand names. Fortunately, a few red flags give them away.
 
 - **Payment for "free" government items:** WIC and other public programs never charge to enroll.
+- **A card number for a "sample":** the FTC warns that buried terms can enroll you in a paid membership.
+- **Pre-checked boxes:** uncheck any add-on or subscription you did not choose.
 - **Odd web addresses:** claim boxes only from the retailer's own site or app.
 - **Too much personal data:** no sample needs your Social Security number.
-- **Pressure to act now:** real programs do not expire in minutes.
 
-When in doubt, sign up on the brand's own website.
+A shipping fee alone is not proof of fraud, since Target and Babylist charge one. Still, the FTC notes that an offer with fees is not truly free. Before paying a fee for free baby stuff, search the company name with "scam" or "complaint."
 
 ## Which Safety Checks Are Essential?
 
-Secondhand free baby stuff saves money, but older products may miss current standards. Therefore, check each item first.
+Secondhand free baby stuff saves money, but older products may miss current standards. Therefore, run through this checklist before an item reaches your baby.
 
 - **Recalls:** search the product at cpsc.gov/recalls before accepting it.
-- **Cribs:** choose a stationary-side crib made after 2011, with slats no wider than 2 3/8 inches.
-- **Hardware:** skip anything with loose, missing, or broken parts.
+- **Cribs:** a federal standard took effect on June 28, 2011, and traditional drop-side cribs cannot be sold or resold since then. Choose a stationary-side crib made after that date, with slats no wider than 2 3/8 inches.
+- **Car seats:** check the expiration date on the label, often 6 to 10 years from manufacture. Also look up recalls at NHTSA.gov/recalls.
+- **Crash history:** NHTSA says to replace a seat after most crashes. So, accept one only from someone you trust.
 - **High chairs:** look for models made after June 2019, when a federal standard took effect.
 
-Sleep and travel gear needs the closest look.
+Sleep and travel gear needs the closest look. Clothes and books carry far less risk.
 
 ## FAQs
 

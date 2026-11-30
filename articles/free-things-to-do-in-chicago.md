@@ -66,7 +66,7 @@ In Pilsen, art lovers find a museum that never charges admission: the National M
 
 ### Garfield Park Conservatory
 
-When winter hits, locals escape to the tropical rooms of Garfield Park Conservatory, one of the largest conservatories in the country.
+When winter hits, locals escape to the tropical rooms of Garfield Park Conservatory.
 
 - **Where:** 300 N. Central Park Ave., near the Green Line.
 - **Hours:** 10 a.m. to 5 p.m. most days, until 8 p.m. on Wednesdays, closed Tuesdays.
@@ -108,14 +108,19 @@ End a downtown walk at one of the largest fountains in the world, Buckingham Fou
 
 Big museums normally charge admission. However, Illinois residents can visit free on set dates, which adds some of the best free things to do in Chicago with kids.
 
-| Museum | Free access |
-|---|---|
-| Field Museum | Every Wednesday for Illinois residents; reserve ahead |
-| Art Institute of Chicago | Always free for kids under 14 and Chicago teens under 18 |
-| Shedd Aquarium | Select free days for Illinois residents, announced by season |
-| Griffin Museum of Science and Industry | A few free days each year for residents |
+| Museum | Free access | What to bring or book |
+|---|---|---|
+| Field Museum | Every Wednesday for Illinois residents | Illinois ID or Chicago CityKey; reserve online |
+| Art Institute of Chicago | Kids under 14 and Chicago teens under 18, any day | Reserve online |
+| Museum of Contemporary Art | Tuesdays, 5 to 9 p.m., for Illinois residents; always free for ages 18 and under | Book online |
+| Shedd Aquarium | Select days and evenings, announced by season | Reserve ahead |
+| Griffin Museum of Science and Industry | A few days each year for residents | Check the calendar |
 
-Bring a state ID or proof of address. Free tickets usually exclude special exhibits.
+Free tickets usually skip special exhibitions, and Field Museum free days also exclude 3D films.
+
+Some museums are always free for everyone. The Museum of Contemporary Photography at 600 S. Michigan Ave. never charges, and it sits beside the Wabash Arts Corridor. In Hyde Park, the Smart Museum of Art is always free too. These make easy free things to do in Chicago for out-of-state visitors.
+
+Midweek visitors should pick a Field Museum Wednesday, while workers may prefer the MCA's Tuesday evening.
 
 ## Which Seasonal Events Offer Free Entertainment Across Chicago?
 
@@ -129,16 +134,22 @@ Chicago packs its calendar with free festivals from June to September. As a resu
 | Chicago Jazz Festival | Sept. 3 to 6 | Millennium Park and citywide |
 | Christkindlmarket | Nov. 20 to Dec. 24 | Daley Plaza |
 
-Entry to the Christkindlmarket is free, although food and gifts cost money. So, holiday visitors still have free things to do in Chicago after summer ends.
+Christkindlmarket entry is free, although food and gifts cost money. So, holiday visitors still have free things to do in Chicago after summer ends.
 
 ## How to Plan a Free Day in Chicago?
 
 Most downtown free things to do in Chicago sit within walking distance, so grouping stops saves time and fares.
 
-1. **Morning:** see The Bean early, then walk to the Cultural Center at 10 a.m.
-2. **Midday:** stroll the Riverwalk, then head south to Buckingham Fountain.
-3. **Afternoon:** ride the Pink Line to Pilsen, or use a museum free day.
-4. **Evening:** in summer, catch the Navy Pier fireworks or a free concert.
+1. **9 a.m., Millennium Park:** see The Bean before crowds build.
+2. **10 a.m., Chicago Cultural Center:** cross Michigan Avenue as it opens.
+3. **11 a.m., Chicago Riverwalk:** walk 7 minutes north to DuSable Bridge, then follow the river.
+4. **1 p.m., Buckingham Fountain:** head south through Grant Park, roughly 1.2 miles or 25 minutes on foot.
+5. **2 p.m., museum stop:** on a free Wednesday, walk 15 minutes south to the Field Museum. Otherwise, the Museum of Contemporary Photography is 8 minutes west.
+6. **Evening:** in summer, Navy Pier sits about 25 minutes east of DuSable Bridge for the fireworks.
+
+Walking times are map-based estimates at an easy pace. Farther out, take the Pink Line to 18th Street for the National Museum of Mexican Art. The Green Line's Conservatory-Central Park Drive stop is half a block from Garfield Park Conservatory.
+
+This route suits May to mid-October, while the fountain runs. In winter, indoor free things to do in Chicago work better: the Cultural Center, a conservatory, or a museum free day.
 
 For free things to do in Chicago today, check the city's event calendars for same-day concerts and tours.
 
@@ -146,7 +157,7 @@ For free things to do in Chicago today, check the city's event calendars for sam
 
 ### Is Millennium Park Free to Visit?
 
-Yes. Millennium Park charges no admission and opens daily from 6 a.m. to 11 p.m. Cloud Gate, Crown Fountain, and Lurie Garden are all free. Most summer concerts are free, although some events need tickets.
+Yes. Millennium Park charges no admission and opens daily from 6 a.m. to 11 p.m. Cloud Gate, Crown Fountain, and Lurie Garden are all free.
 
 ### Are Chicago's Free Attractions Open Year-Round?
 

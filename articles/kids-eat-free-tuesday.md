@@ -80,14 +80,6 @@ Holiday shoppers can refuel for less, since TGI Fridays lists Kids Eat Free Tues
 - **The deal:** one free kids meal with each adult entrée purchase.
 - **Conditions:** participating locations only, so call before you go.
 
-**Body image** (800 x 535, file: kids-eat-free-tuesday.jpg)
-
-Alt text: Red and white diner booths in a family restaurant that could host a kids eat free Tuesday night
-
-![Red and white diner booths in a family restaurant that could host a kids eat free Tuesday night](https://images.unsplash.com/photo-1789009840134-9f84cc3ae60d?w=800&h=535&fit=crop&q=80&fm=jpg)
-
-*Classic diners and family restaurants often run a kids eat free Tuesday offer (Image by [Unsplash](https://unsplash.com/photos/lmsINAB_uDA))*
-
 ### Famous Dave's (Select Washington and Utah Locations)
 
 Barbecue fans in the West should check whether a nearby Famous Dave's joins the Tuesday deal.
@@ -95,6 +87,14 @@ Barbecue fans in the West should check whether a nearby Famous Dave's joins the 
 - **Days and hours:** every Tuesday, for a limited time.
 - **The deal:** one free Lil' Wilbur kids meal with an adult entrée.
 - **Conditions:** only in Tukwila, Tacoma, and Everett, Washington, plus West Jordan and Layton, Utah.
+
+**Body image** (800 x 535, file: kids-eat-free-tuesday.jpg)
+
+Alt text: Red and white diner booths in a family restaurant that could host a kids eat free Tuesday night
+
+![Red and white diner booths in a family restaurant that could host a kids eat free Tuesday night](https://images.unsplash.com/photo-1789009840134-9f84cc3ae60d?w=800&h=535&fit=crop&q=80&fm=jpg)
+
+*Classic diners and family restaurants often run a kids eat free Tuesday offer (Image by [Unsplash](https://unsplash.com/photos/lmsINAB_uDA))*
 
 ### Local Family Restaurants and Regional Chains
 
@@ -111,22 +111,23 @@ Every kids eat free Tuesday deal comes with strings attached. Knowing them early
 | Requirement | What it usually means | Example |
 |---|---|---|
 | Adult purchase | One paid adult entrée per free meal | Ruby Tuesday needs a full-priced entrée |
-| Age limit | Usually 12 and under | Shari's caps it under 10 |
+| Minimum spend | The adult meal must hit a price floor | Huddle House asks for $6 or more |
+| Age limit | Usually 12 and under, sometimes 10 | Shari's caps it under 10 |
 | Time window | Evenings, often from 4 PM or 5 PM | Denny's runs 4 PM to 10 PM |
 | Participation | Franchise owners can opt out | Perkins varies by store |
 
-In addition, value menu items rarely count, so order the adult meal from the regular menu.
+Exclusions are the easiest rule to miss. For example, Ruby Tuesday does not accept its Everyday Fresh Meals, which cost $9.99 to $17.99, or limited-time offers as the adult purchase. Similarly, IHOP's 4 PM to 10 PM kids deal skips Value Menu items. As a result, the cheapest dish on the menu may not unlock a kids eat free Tuesday meal.
 
 ## How to Find Participating Locations?
 
 A kids eat free Tuesday deal listed online does not guarantee your nearest restaurant honors it. So, where do kids eat free on Tuesday near me? Try these steps.
 
-1. **Check the official deal page or app** for chainwide terms.
-2. **Call the store.** Confirm tonight's hours, the age limit, and dine-in rules.
-3. **Search Google Maps for "where do kids eat free Tuesday".** Then scan recent reviews for proof.
-4. **Browse local parent guides,** such as Macaroni KID city sites.
+1. **Check the official deal page or app.** Look for an updated date. Ruby Tuesday updated its kids page on October 16, 2026.
+2. **Call the store.** Confirm tonight's hours, the age limit, and whether takeout counts.
+3. **Search Google Maps for "where do kids eat free Tuesday".** Then scan recent reviews and photos for proof.
+4. **Browse local parent guides,** such as Macaroni KID city sites. Favor listings with a "checked" date, like Indy's Child, which verified Bob Evans on November 11, 2026.
 
-A two-minute call beats a rejected offer at the register.
+Local guides go stale fast, though. One 2026 Louisville guide listed Fazoli's kids meals at $1.99 in one version and $1 in another. So, trust official pages first and use a call as the tiebreaker.
 
 ## How to Maximize Savings With Tuesday Kids Meal Promotions?
 
@@ -135,10 +136,12 @@ A free kids meal is a strong start. However, drinks and desserts can quietly reb
 | Strategy | How it saves | Watch out for |
 |---|---|---|
 | Pick a qualifying adult entrée | Unlocks the free meal | Value menus often do not qualify |
-| Skip paid drinks and desserts | Keeps extras off the check | Some kids meals include a drink |
-| Rotate restaurants by night | Pairs each night with a deal | Seasonal offers end without notice |
+| Skip paid drink upgrades | Keeps extras off the check | Ruby Tuesday charges 99 cents for flavored tea or lemonade |
+| Ask about two-per-entrée deals | Covers more kids per adult | Only some Denny's locations allow it |
 
-Families with two adults and two kids gain the most, since each adult entrée unlocks one free meal.
+Ruby Tuesday's kids meal already includes a drink. However, milk and juice get no free refills.
+
+Your family size should guide the pick. Families with two adults and two kids gain the most, since each adult entrée unlocks one free meal. Meanwhile, solo parents with two kids should ask if their Denny's allows two free meals per adult entrée, as many reportedly do. For a takeout night, Bob Evans is the only kids eat free Tuesday option here that works through app orders.
 
 ## FAQs
 

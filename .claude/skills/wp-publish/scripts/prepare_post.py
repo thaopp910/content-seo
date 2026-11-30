@@ -3,7 +3,8 @@
 
 Usage:
   prepare_post.py articles/<slug>.md
-      [--body-url URL] [--body-id ID] [--clipboard]
+      [--site HOST] [--body-url URL] [--body-id ID]
+      [--read-more-url URL --read-more-title TITLE] [--clipboard]
 
 Writes next to the input:
   <slug>.wp.html  body HTML for the WordPress editor (no meta line, no H1, no featured image)
@@ -17,6 +18,14 @@ Pass --clipboard to also copy the body HTML to the clipboard, for a manual paste
 The first image block in the Markdown is the featured image and is kept out of the body.
 The second one is the body image. Use --featured-url / --body-url / --body-id after the
 files are uploaded to the Media Library, to point the HTML at the WordPress copies.
+
+--read-more-url / --read-more-title add one internal link, a related post already live on the
+same site, as an italic line: ">>> Read more: <linked title>". It goes at the end of the middle
+body H2 section (FAQs and Conclusion do not count), right before the next H2.
+
+--site picks the target site from config.json (default: its "site"). The site's "h2_numbering"
+decides the H2 numbers: "all" (1. … n. Conclusion included), "no-conclusion" (numbers up to and
+including FAQs, Conclusion bare), or "none".
 """
 import html
 import json
@@ -95,9 +104,22 @@ def parse(lines):
     return meta_desc, title, images, body
 
 
-def render(body, images, urls):
-    """Body lines -> WordPress HTML. The featured image (index 0) is dropped."""
-    out, i = [], 0
+CONCLUSION_H2 = re.compile(r"^(conclusion|final thoughts|wrapping up|bottom line)\b", re.I)
+CLOSING_H2 = re.compile(r"^(faqs?\b|frequently asked|conclusion|final thoughts|wrapping up|bottom line)", re.I)
+
+
+def read_more(url, title):
+    return (f'<p><em>&gt;&gt;&gt; Read more: <a href="{html.escape(url, quote=True)}">'
+            f"{html.escape(title, quote=False)}</a></em></p>")
+
+
+def render(body, images, urls, numbering="all"):
+    """Body lines -> WordPress HTML. The featured image (index 0) is dropped.
+
+    H2 numbers follow the site's style (see --site). H3s stay unnumbered. A number already in
+    the Markdown is stripped first, so the count is always continuous."""
+    out, i, h2 = [], 0, 0
+    h2_pos = []  # (index in out, heading text without number)
     while i < len(body):
         l = body[i]
         if isinstance(l, dict):
@@ -111,7 +133,15 @@ def render(body, images, urls):
         m = re.match(r"(#{2,3}) (.*)", l)
         if m:
             n = len(m.group(1))
-            out.append(f"<h{n}>{inl(m.group(2).replace('**', ''))}</h{n}>")
+            text = m.group(2).replace("**", "")
+            if n == 2:
+                bare = re.sub(r"^\d+\.\s*", "", text)
+                h2_pos.append((len(out), bare))
+                text = bare
+                if numbering == "all" or (numbering == "no-conclusion" and not CONCLUSION_H2.match(bare)):
+                    h2 += 1
+                    text = f"{h2}. " + bare
+            out.append(f"<h{n}>{inl(text)}</h{n}>")
             i += 1
             continue
         if l.startswith("|"):
@@ -147,6 +177,14 @@ def render(body, images, urls):
         if l.strip():
             out.append(f"<p>{inl(l)}</p>")
         i += 1
+
+    if urls.get("read_more_url") and urls.get("read_more_title"):
+        content = [k for k, (_, t) in enumerate(h2_pos) if not CLOSING_H2.match(t)]
+        if not content:
+            sys.exit("No body H2 to place the Read more link under.")
+        k = content[(len(content) + 1) // 2 - 1]
+        at = h2_pos[k + 1][0] if k + 1 < len(h2_pos) else len(out)
+        out.insert(at, read_more(urls["read_more_url"], urls["read_more_title"]))
     return "\n\n".join(out)
 
 
@@ -159,12 +197,23 @@ def main():
     urls = {
         "body_url": opt("--body-url"),
         "body_id": opt("--body-id"),
+        "read_more_url": opt("--read-more-url"),
+        "read_more_title": opt("--read-more-title"),
     }
+
+    cfg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config.json")))
+    host = re.sub(r"^https?://|/.*$", "", opt("--site") or cfg["site"])
+    site = cfg.get("sites", {}).get(host)
+    if site is None:
+        sys.exit(f"Site {host} is not in config.json 'sites': {', '.join(cfg.get('sites', {}))}")
+    numbering = site.get("h2_numbering", "all")
+    if urls["body_url"] and ("/wp-content/uploads/" not in urls["body_url"] or not urls["body_id"]):
+        sys.exit("--body-url must be the Media Library copy (…/wp-content/uploads/…) and needs --body-id.")
 
     lines = open(src, encoding="utf-8").read().splitlines()
     meta_desc, title, images, body = parse(lines)
     stem = re.sub(r"\.md$", "", os.path.basename(src))
-    page = render(body, images, urls)
+    page = render(body, images, urls, numbering)
 
     # Main keyword: the first bolded phrase in the intro (the article rules require it there).
     main_kw = ""
@@ -181,6 +230,8 @@ def main():
         return os.path.abspath(p) if os.path.exists(p) else None
 
     info = {
+        "site": host,
+        "h2_numbering": numbering,
         "slug": stem,
         "title": title,
         "meta_description": meta_desc,
@@ -221,6 +272,8 @@ def main():
     print(f"\nWrote {info['html_file']}, {json_file} and {payload_file}")
     if not urls["body_url"]:
         print("Body image still points at the original URL. Re-run with --body-url/--body-id after the upload.")
+    if not urls["read_more_url"]:
+        print("No Read more link yet. Pick a related live post and re-run with --read-more-url/--read-more-title.")
 
 
 if __name__ == "__main__":

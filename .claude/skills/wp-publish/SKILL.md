@@ -15,35 +15,69 @@ Verified end to end on root-ai.com (WordPress 6.9, Gutenberg, Rank Math) on 2026
 
 | Key | Default | Meaning |
 |---|---|---|
-| `site` | `https://root-ai.com` | WordPress base URL. If empty, ask the user once and write it into `config.json`. |
+| `site` | `https://root-ai.com` | Fallback for `prepare_post.py` when `--site` is left out. The skill always passes `--site` (step 0). |
+| `sites` | 4 sites | Per-site settings, keyed by host: `sheet_tab` (that site's tab in the keyword sheet), `h2_numbering` (see step 1), `wp_admin` (last known access). A site not listed here is refused by `prepare_post.py`: add it first. |
 | `status` | `draft` | Never publish live unless the user says so in this conversation. |
 | `seo_plugin` | `rank-math` | Where the meta description goes. |
 | `editor` | `block` | Gutenberg. Existing posts on the site are block posts, not Elementor, so block output matches them. |
 | `images` | `upload` | Both images go into the Media Library, not hotlinked. |
 | `default_category` | null | Set only if the user names a category. |
+| `sheet` | PBNs keyword sheet | SharePoint .xlsx used to pick the internal link: `url`, `sp_site`, `file_id`. The tab comes from `sites.<host>.sheet_tab`. |
 | `role` | `author` | The logged-in account on root-ai.com is **Silvia Heart**, role `author`. |
+
+The role notes below are for root-ai.com. On another site, check the account and role in step 2 the
+first time, and add what you find to that site's entry in `config.json`.
 
 The author role has `upload_files`, `edit_posts`, `publish_posts` and `delete_posts`, which covers
 this whole flow. It has no `manage_categories`, so an existing category can be assigned but a new
 one cannot be created. The admin menu shows no Rank Math entry for this role, yet Rank Math is
 installed and its editor panel and data store work.
 
+## 0. Pick the site
+
+The same keyword can sit in several site tabs (e.g. "batana oil" is on both Vanity and
+HealthiestCities), so never guess the site from the topic.
+
+- The user named a site (root-ai, vanity, healthiest cities, botlanta…): use that host from `sites`.
+- No site named: in step 3b's sheet read, look for the article's main keyword in every `sites` tab
+  among rows that are not Live yet. If exactly one tab has it, use that site. Otherwise ask.
+
+Every later step uses that host as `<site>`, and passes `--site <host>` to `prepare_post.py`.
+
 ## 1. Prepare the article
 
 Default to the article the user just finished. With no name given, use the newest `articles/*.md`.
 
 ```bash
-python3 .claude/skills/wp-publish/scripts/prepare_post.py articles/<slug>.md
+python3 .claude/skills/wp-publish/scripts/prepare_post.py articles/<slug>.md --site <host>
 ```
 
 It writes `<slug>.wp.html` (body HTML), `<slug>.wp.json` (title, meta description, main keyword, image paths, alt text) and `<slug>.wp.txt` (the same thing as one JSON payload). Read the printed JSON. Check the title, the meta description, the main keyword, and that both image files exist. If an image path is `null`, say which file is missing and stop.
 
 The body HTML on purpose has no meta description line, no H1 and no featured image. The title becomes the post title, the featured image becomes featured media, the meta description goes to Rank Math.
 
+**H2 numbering (required, per site).** Each site keeps the style its live posts already use, set as
+`sites.<host>.h2_numbering`:
+
+| Site | `h2_numbering` | Result |
+|---|---|---|
+| root-ai.com | `all` | `1. …` up to `6. FAQs`, `7. Conclusion` |
+| vanitynoapologies.com | `no-conclusion` | `1. …` up to `6. FAQs`, then `Conclusion` with no number |
+| botlanta.org | `no-conclusion` | same as Vanity |
+| healthiestcities.org | `none` | no numbers on any H2 |
+
+H3s are never numbered. `prepare_post.py` adds the numbers itself and strips any number already in
+the Markdown, so the `.md` file stays unnumbered. Before building the post, check it:
+`grep -o '<h2>[^<]*' articles/<slug>.wp.html` must match the site's row above, with no gap.
+
 ## 2. Open Chrome, check the account, check for a duplicate
 
 1. `mcp__chrome__chrome_status`. If it is not connected, run the `ccchrome` skill first.
 2. `mcp__chrome__navigate` to `<site>/wp-admin/`. If it lands on `wp-login.php`, stop and ask the user to log in in that tab. Never type credentials.
+   If it lands on a Cloudflare page ("Attention Required!", "Sorry, you have been blocked"), the
+   site's firewall is refusing this machine's IP. Stop and tell the user: they need the company VPN
+   or an IP allowlist entry. Do not retry in a loop. On 2026-11-30 this was the case for Vanity,
+   HealthiestCities and Botlanta, while their public pages and `/wp-json/` stayed reachable.
 3. Confirm the account: `wp.apiFetch({path: '/wp/v2/users/me?context=edit'}).then(u => JSON.stringify({id: u.id, roles: u.roles}))`
 4. Check the article is not already on the site, because the user publishes by hand too:
    ```js
@@ -56,6 +90,12 @@ The body HTML on purpose has no meta description line, no H1 and no featured ima
 the nonce returns `401 rest_not_logged_in`, so always use `wp.apiFetch` for REST.
 
 ## 3. Upload the two images
+
+**Images only go in through Media > Add New.** Upload the local files from `articles/images/`, then
+use the Media Library copy everywhere. Never paste an image into the editor, never use "Insert from
+URL", and never leave an `<img>` pointing at the original source (Unsplash or any other site). In the
+finished post, every image must have a Media Library id and a URL under
+`<site>/wp-content/uploads/`. Steps 4 and 6 check this.
 
 For the featured image, then the body image:
 
@@ -80,12 +120,55 @@ wp.apiFetch({path: '/wp/v2/media/<featured id>', method: 'POST', data: {alt_text
 Do the same for the body image id. Pick the newest id per file: `<slug>-featured` and `<slug>`. A
 `-1` or `-2` suffix in a slug means an older copy already existed, so take the highest id.
 
-Now regenerate the body HTML so the body image points at the Media Library copy:
+## 3b. Pick one internal link from the keyword sheet (required)
+
+Every post gets exactly one internal link to a related article from the same website tab of the
+team's keyword sheet. That article must already be **Live** on this same site. The link is an
+italic line `>>> Read more: <title>`, with the title hyperlinked:
+
+```html
+<p><em>&gt;&gt;&gt; Read more: <a href="https://root-ai.com/chick-fil-a-kids-eat-free">Chick-fil-A Kids Eat Free: Which Nights and Locations Offer It?</a></em></p>
+```
+
+The whole line is italic, including `>>> Read more:`. Only the title is linked. This same format is
+used on every site. Older posts on Vanity, HealthiestCities and Botlanta use background boxes, bold
+text or `target="_blank"`. Do not copy those: the user chose this plain italic line for all sites.
+
+1. Open the sheet in a new tab: `mcp__chrome__new_tab` with `sheet.url` from `config.json`. It is
+   an .xlsx on SharePoint, and the user's Microsoft login in Chrome handles access. If it lands on a
+   Microsoft sign-in page, ask the user to sign in in that tab. Never type credentials.
+2. Read `scripts/sheet_live_pages.js` and send its whole contents in one `mcp__chrome__javascript_eval`
+   on that tab. Excel Online draws the grid inside an iframe, so reading the page text does not work.
+   The script instead downloads the file through the SharePoint REST API and unzips it in the page.
+   Before sending, set the `CFG` line at the bottom to the site: `tab` = `sites.<host>.sheet_tab`,
+   `siteHost` = `<host>`. It returns only the rows of that tab (e.g. `7. Botlanta`) with Status
+   `Live` and a URL in **Live Pages**: `[{row, kw, cat, title, url}]`. The other tabs are other
+   websites, so never link into them.
+3. Pick the single most related row:
+   - same topic cluster first (Chili's kids eat free → another chain's "kids eat free" post),
+     then the same Main Category, then a broader hub on the same subject;
+   - never the article itself, and never a URL already linked in the body.
+   Use the sheet's **Title** column as the link text. If it is empty, use the live post's title
+   (`wp.apiFetch({path: '/wp/v2/posts?slug=<slug>&_fields=title'})`, with entities decoded).
+4. Confirm the URL is published on the site:
+   `wp.apiFetch({path: '/wp/v2/posts?slug=<linked slug>&status=publish&_fields=id,link'})` must
+   return one post. If it does not, pick the next best row.
+
+If the sheet cannot be read (sign-in, a new file id, a renamed tab), stop and tell the user instead
+of picking a link from the site alone.
+
+Now regenerate the body HTML so the body image points at the Media Library copy and the Read more
+line is in place:
 
 ```bash
-python3 .claude/skills/wp-publish/scripts/prepare_post.py articles/<slug>.md \
-  --body-url "<body image source_url>" --body-id <body image id>
+python3 .claude/skills/wp-publish/scripts/prepare_post.py articles/<slug>.md --site <host> \
+  --body-url "<body image source_url>" --body-id <body image id> \
+  --read-more-url "<linked url>" --read-more-title "<linked title>"
 ```
+
+The script places the line at the end of the middle body H2 section, right before the next H2. With
+5 body H2s it goes after section 3. FAQs and Conclusion do not count toward that middle. Check it:
+`grep -c 'Read more' articles/<slug>.wp.html` must be `1`.
 
 ## 4. Build the post in the editor
 
@@ -96,6 +179,9 @@ python3 .claude/skills/wp-publish/scripts/prepare_post.py articles/<slug>.md \
 (() => {
   const HTML = `<paste the whole contents of <slug>.wp.html here>`;
   const blocks = wp.blocks.rawHandler({HTML});
+  const notMedia = blocks.filter(b => b.name === 'core/image' &&
+    !(b.attributes.id && String(b.attributes.url).startsWith(location.origin + '/wp-content/uploads/')));
+  if (notMedia.length) return 'STOP: image not from the Media Library: ' + notMedia.map(b => b.attributes.url).join(', ');
   wp.data.dispatch('core/block-editor').resetBlocks(blocks);
   wp.data.dispatch('core/editor').editPost({title: '<title>', slug: '<slug>', featured_media: <featured id>});
   const counts = {};
@@ -110,7 +196,10 @@ manual paste. Before sending, confirm the HTML has no backtick and no `${`, whic
 template literal: `grep -c '`' articles/<slug>.wp.html; grep -c '\${' articles/<slug>.wp.html`.
 
 Check the result before saving:
-- `bad` must be empty.
+- `bad` must be empty. A `STOP:` result means the body image still points outside the Media
+  Library: re-run step 3's `prepare_post.py` with `--body-url` and `--body-id`, never paste the image.
+- H2 numbers match the site's `h2_numbering` row in step 1; H3s have no numbers.
+- Exactly one `>>> Read more:` paragraph, in italics, sitting before an H2 in the middle of the body.
 - `counts` should hold `core/paragraph`, `core/heading`, `core/list`, `core/table`, `core/image` and no `core/html`. A `core/html` block means some HTML did not map to a block.
 - Verified on 6.9: a plain `<table>` becomes `core/table`, while a `<figure class="wp-block-table">` wrapper degrades it to `core/html`. A plain `<figure><img class="wp-image-ID"><figcaption>` becomes a clean `core/image` with url, alt, caption and the attachment id. `prepare_post.py` emits exactly that, so do not "improve" it with wp-block classes or width attributes.
 - Block count lands near 46 for a 1,200 word article.
@@ -151,6 +240,14 @@ role cannot create a category, so if the name does not exist, say so instead of 
 
 1. `(async () => { await wp.data.dispatch('core/editor').savePost(); const p = wp.data.select('core/editor').getCurrentPost(); return JSON.stringify({id: p.id, status: p.status, slug: p.slug, featured: p.featured_media}); })()`
    `status` must be `draft` and `featured` must be the uploaded id, not 0.
+   Then attach both images to the post, so the Media Library shows them as "Uploaded to" this post
+   and not "Unattached":
+   `wp.apiFetch({path: '/wp/v2/media/<id>', method: 'POST', data: {post: <post id>}})`, once for the
+   featured id and once for the body id. Each response must have `post` equal to the post id.
+   A `savePost()` sent while an autosave is still running does nothing, yet it reports no failure.
+   When you edit an existing draft, wait until `isSavingPost()` and `isAutosavingPost()` are both
+   false, then save. Check the result over REST (`/wp/v2/posts/<id>?context=edit`, `content.raw`),
+   not from the editor store.
 2. Reload `<site>/wp-admin/post.php?post=<id>&action=edit` and verify what survived the save:
    block count, 0 invalid, `featured_media`, and the Rank Math description and keyword from the store.
 3. `mcp__chrome__take_screenshot`, plus one with `mcp__chrome__scroll` to `figure.wp-block-image img`, so the user sees the body image and the captions.
@@ -163,5 +260,6 @@ role cannot create a category, so if the name does not exist, say so instead of 
 Reply in the user's language (usually Vietnamese) with:
 - the edit link `<site>/wp-admin/post.php?post=<id>&action=edit`
 - what was set: title, slug, block count, featured image id, body image served from the Media Library, alt text on both, Rank Math description and focus keyword, Rank Math score if visible
-- what is left for the user: category, tags, internal links, the Publish button
+- the Read more link: the linked title, its URL, its sheet row, and which section it sits after
+- what is left for the user: category, tags, the Publish button
 - any step that failed and what you did instead

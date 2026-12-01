@@ -7,7 +7,8 @@ Usage:
       [--read-more-url URL --read-more-title TITLE] [--clipboard]
 
 Writes next to the input:
-  <slug>.wp.html  body HTML for the WordPress editor (no meta line, no H1, no featured image)
+  <slug>.wp.html  body HTML for the WordPress editor (no meta line, no H1, no featured image;
+                  it starts with the "Feature image: <Unsplash link>" line)
   <slug>.wp.json  title, meta description, main keyword, slug, image files + alt + caption
   <slug>.wp.txt   the same JSON with the body HTML inside it, as one .txt payload
 
@@ -15,9 +16,11 @@ The .txt payload is what gets uploaded to the WordPress Media Library, so the ad
 fetch it same-origin and build the post from it. Delete that attachment after publishing.
 Pass --clipboard to also copy the body HTML to the clipboard, for a manual paste.
 
-The first image block in the Markdown is the featured image and is kept out of the body.
-The second one is the body image. Use --featured-url / --body-url / --body-id after the
-files are uploaded to the Media Library, to point the HTML at the WordPress copies.
+The first image block in the Markdown is the featured image and is kept out of the body; only its
+source page (the link in its caption, e.g. Unsplash) goes in, as the first paragraph:
+  <p>Feature image: <a href="URL">URL</a></p>
+The second image is the body image. Use --body-url / --body-id after the upload to point the HTML
+at the Media Library copy.
 
 --read-more-url / --read-more-title add one internal link, a related post already live on the
 same site, as an italic line: ">>> Read more: <linked title>". It goes at the end of the middle
@@ -108,17 +111,34 @@ CONCLUSION_H2 = re.compile(r"^(conclusion|final thoughts|wrapping up|bottom line
 CLOSING_H2 = re.compile(r"^(faqs?\b|frequently asked|conclusion|final thoughts|wrapping up|bottom line)", re.I)
 
 
+def feature_url(img):
+    """Source page of the featured image: the link in its caption, e.g. (Image by [Unsplash](url))."""
+    m = re.search(r"\]\((https?://[^)\s]+)\)", img.get("caption", ""))
+    return m.group(1) if m else None
+
+
+def feature_line(img):
+    url = feature_url(img)
+    if not url:
+        sys.exit("Featured image caption has no source link (e.g. (Image by [Unsplash](url))).")
+    u = html.escape(url, quote=True)
+    return f'<p>Feature image: <a href="{u}">{html.escape(url, quote=False)}</a></p>'
+
+
 def read_more(url, title):
     return (f'<p><em>&gt;&gt;&gt; Read more: <a href="{html.escape(url, quote=True)}">'
             f"{html.escape(title, quote=False)}</a></em></p>")
 
 
 def render(body, images, urls, numbering="all"):
-    """Body lines -> WordPress HTML. The featured image (index 0) is dropped.
+    """Body lines -> WordPress HTML. The featured image (index 0) is dropped; its source link
+    becomes the first paragraph ("Feature image: <url>").
 
     H2 numbers follow the site's style (see --site). H3s stay unnumbered. A number already in
     the Markdown is stripped first, so the count is always continuous."""
     out, i, h2 = [], 0, 0
+    if images:
+        out.append(feature_line(images[0]))
     h2_pos = []  # (index in out, heading text without number)
     while i < len(body):
         l = body[i]
@@ -240,6 +260,7 @@ def main():
             "file": local(f"{stem}-featured.jpg"),
             "alt": images[0]["alt"] if images else "",
             "caption": plain(images[0]["caption"]) if images else "",
+            "source_url": feature_url(images[0]) if images else None,
         },
         "body_image": {
             "file": local(f"{stem}.jpg"),

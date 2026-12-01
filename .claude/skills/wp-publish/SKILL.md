@@ -1,6 +1,6 @@
 ---
 name: wp-publish
-description: Publish a finished article from this repo to WordPress through Claude in Chrome. Reads the article Markdown, uploads both images to the Media Library, builds the post as real Gutenberg blocks, sets the featured image and the Rank Math meta description, and saves it as a draft. Use when the user asks to publish or upload an article to WordPress ("đăng bài lên WordPress", "publish bài này", "lên bài", "đăng lên wp").
+description: Publish a finished article from this repo to WordPress through Claude in Chrome. Reads the article Markdown, uploads both images to the Media Library, builds the post as real Gutenberg blocks with a "Feature image: <source link>" line under the title, sets the featured image and the Rank Math SEO title and meta description, and saves it as a draft. Use when the user asks to publish or upload an article to WordPress ("đăng bài lên WordPress", "publish bài này", "lên bài", "đăng lên wp").
 ---
 
 # WordPress Publisher
@@ -54,7 +54,7 @@ python3 .claude/skills/wp-publish/scripts/prepare_post.py articles/<slug>.md --s
 
 It writes `<slug>.wp.html` (body HTML), `<slug>.wp.json` (title, meta description, main keyword, image paths, alt text) and `<slug>.wp.txt` (the same thing as one JSON payload). Read the printed JSON. Check the title, the meta description, the main keyword, and that both image files exist. If an image path is `null`, say which file is missing and stop.
 
-The body HTML on purpose has no meta description line, no H1 and no featured image. The title becomes the post title, the featured image becomes featured media, the meta description goes to Rank Math.
+The body HTML on purpose has no meta description line, no H1 and no featured image. It starts with the `Feature image: <source URL>` line (see step 4). The title becomes the post title and the Rank Math SEO title (step 5), the featured image becomes featured media, the meta description goes to Rank Math. Check `featured_image.source_url` in the printed JSON is not `null`.
 
 **H2 numbering (required, per site).** Each site keeps the style its live posts already use, set as
 `sites.<host>.h2_numbering`:
@@ -200,9 +200,25 @@ Check the result before saving:
   Library: re-run step 3's `prepare_post.py` with `--body-url` and `--body-id`, never paste the image.
 - H2 numbers match the site's `h2_numbering` row in step 1; H3s have no numbers.
 - Exactly one `>>> Read more:` paragraph, in italics, sitting before an H2 in the middle of the body.
+- The **first block** is the paragraph `Feature image: <source URL>`, linked, and `core/image` count is 1 (the body image only).
 - `counts` should hold `core/paragraph`, `core/heading`, `core/list`, `core/table`, `core/image` and no `core/html`. A `core/html` block means some HTML did not map to a block.
 - Verified on 6.9: a plain `<table>` becomes `core/table`, while a `<figure class="wp-block-table">` wrapper degrades it to `core/html`. A plain `<figure><img class="wp-image-ID"><figcaption>` becomes a clean `core/image` with url, alt, caption and the attachment id. `prepare_post.py` emits exactly that, so do not "improve" it with wp-block classes or width attributes.
 - Block count lands near 46 for a 1,200 word article.
+
+### "Feature image" line under the title (required, user's rule since 2026-12-01)
+
+The first block of the body, right under the post title, is one plain paragraph with the featured
+image's source page, the URL itself as the link text:
+
+```html
+<p>Feature image: <a href="https://unsplash.com/photos/GJKqwMAng9A">https://unsplash.com/photos/GJKqwMAng9A</a></p>
+```
+
+`prepare_post.py` writes it on its own from the link in the featured image caption of the Markdown
+(`(Image by [Unsplash](url))`), and stops if that caption has no link. The featured image itself is
+**not** put in the body: it is only `featured_media`, and the Astra theme shows it above the title.
+Do not touch the "Show featured image in the posts lists only" checkbox (`ast-featured-img` stays
+empty). Older posts on the site (before 2026-12-01) do not have this line; do not copy them here.
 
 ### Why not a payload file
 
@@ -217,18 +233,21 @@ on `127.0.0.1`.
 
 ```js
 (() => {
-  const DESC = '<meta description>', KW = '<main keyword>';
+  const TITLE = '<title>', DESC = '<meta description>', KW = '<main keyword>';
   const d = wp.data.dispatch('rank-math'), s = wp.data.select('rank-math');
   if (!d) return 'no-store';
+  d.updateTitle(TITLE);
+  d.updateSerpTitle(TITLE);
   d.updateDescription(DESC);
   d.updateSerpDescription(DESC);
   d.updateKeywords(KW);
   d.updateSelectedKeyword(KW);
-  return JSON.stringify({desc: s.getDescription(), serp: s.getSerpDescription(), kw: s.getKeywords()});
+  return JSON.stringify({title: s.getTitle(), desc: s.getDescription(), serp: s.getSerpDescription(), kw: s.getKeywords()});
 })()
 ```
 
-All four actions exist and persist. Rank Math does not expose its meta over REST, so the way to
+The Rank Math SEO title is always the exact post title (the article's H1), never the site's
+`%title% %sep% %sitename%` template or a rewrite. All six actions exist and persist. Rank Math does not expose its meta over REST, so the way to
 confirm it saved is to reload the edit page and read `wp.data.select('rank-math').getDescription()`
 again, which step 6 does.
 
@@ -249,7 +268,9 @@ role cannot create a category, so if the name does not exist, say so instead of 
    false, then save. Check the result over REST (`/wp/v2/posts/<id>?context=edit`, `content.raw`),
    not from the editor store.
 2. Reload `<site>/wp-admin/post.php?post=<id>&action=edit` and verify what survived the save:
-   block count, 0 invalid, `featured_media`, and the Rank Math description and keyword from the store.
+   block count, 0 invalid, `featured_media`, the first block is the `Feature image:` line, and the
+   Rank Math title, description and keyword from the store. On the preview
+   (`<site>/?p=<id>&preview=true`) `<title>` must equal the post title.
 3. `mcp__chrome__take_screenshot`, plus one with `mcp__chrome__scroll` to `figure.wp-block-image img`, so the user sees the body image and the captions.
 4. `rm articles/<slug>.wp.html articles/<slug>.wp.json articles/<slug>.wp.txt`
 5. A "The backup of this post in your browser is different" notice in the editor is leftover local autosave from the empty auto-draft. Ignore it, never click **Restore the backup**.
@@ -259,7 +280,7 @@ role cannot create a category, so if the name does not exist, say so instead of 
 
 Reply in the user's language (usually Vietnamese) with:
 - the edit link `<site>/wp-admin/post.php?post=<id>&action=edit`
-- what was set: title, slug, block count, featured image id, body image served from the Media Library, alt text on both, Rank Math description and focus keyword, Rank Math score if visible
+- what was set: title, slug, block count, featured image id, the `Feature image:` source link under the title, body image served from the Media Library, alt text on both, Rank Math SEO title, description and focus keyword, Rank Math score if visible
 - the Read more link: the linked title, its URL, its sheet row, and which section it sits after
 - what is left for the user: category, tags, the Publish button
 - any step that failed and what you did instead

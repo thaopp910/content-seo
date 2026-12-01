@@ -1,6 +1,6 @@
 ---
 name: wp-publish
-description: Publish a finished article from this repo to WordPress through Claude in Chrome. Reads the article Markdown, uploads both images to the Media Library, builds the post as real Gutenberg blocks, sets the featured image and the Rank Math meta description, and saves it as a draft. Use when the user asks to publish or upload an article to WordPress ("đăng bài lên WordPress", "publish bài này", "lên bài", "đăng lên wp").
+description: Publish a finished article from this repo to WordPress through Claude in Chrome. Reads the article Markdown, uploads both images to the Media Library, builds the post as real Gutenberg blocks, sets the featured image and the Rank Math SEO title (= post title) and meta description, and saves it as a draft. For root-ai.com it also puts a Word (.docx) copy in the OneDrive RootAI folder. Use when the user asks to publish or upload an article to WordPress ("đăng bài lên WordPress", "publish bài này", "lên bài", "đăng lên wp"), or to put an article in the rootai Word folder ("cho lên folder rootai trên word", "up lên onedrive").
 ---
 
 # WordPress Publisher
@@ -24,6 +24,7 @@ Verified end to end on root-ai.com (WordPress 6.9, Gutenberg, Rank Math) on 2026
 | `default_category` | null | Set only if the user names a category. |
 | `sheet` | PBNs keyword sheet | SharePoint .xlsx used to pick the internal link: `url`, `sp_site`, `file_id`. The tab comes from `sites.<host>.sheet_tab`. |
 | `role` | `author` | The logged-in account on root-ai.com is **Silvia Heart**, role `author`. |
+| `sites.<host>.word_folder` | root-ai.com only | OneDrive folder for the Word copy (step 6b): `open_url` (the folder link the user gave), `base` and `folder` for the REST upload. |
 
 The role notes below are for root-ai.com. On another site, check the account and role in step 2 the
 first time, and add what you find to that site's entry in `config.json`.
@@ -139,12 +140,13 @@ team's keyword sheet. That article must already be **Live** on this same site. T
 italic line `>>> Read more: <title>`, with the title hyperlinked:
 
 ```html
-<p><em>&gt;&gt;&gt; Read more: <a href="https://root-ai.com/chick-fil-a-kids-eat-free">Chick-fil-A Kids Eat Free: Which Nights and Locations Offer It?</a></em></p>
+<p><em>&gt;&gt;&gt; Read more: <a href="https://root-ai.com/chick-fil-a-kids-eat-free" target="_blank" rel="noreferrer noopener">Chick-fil-A Kids Eat Free: Which Nights and Locations Offer It?</a></em></p>
 ```
 
 The whole line is italic, including `>>> Read more:`. Only the title is linked. This same format is
 used on every site. Older posts on Vanity, HealthiestCities and Botlanta use background boxes, bold
-text or `target="_blank"`. Do not copy those: the user chose this plain italic line for all sites.
+text. Do not copy those: the user chose this plain italic line for all sites. Like every link in
+the post, it opens in a new tab (see "Links open in a new tab" in step 4).
 
 1. Open the sheet in a new tab: `mcp__chrome__new_tab` with `sheet.url` from `config.json`. It is
    an .xlsx on SharePoint, and the user's Microsoft login in Chrome handles access. If it lands on a
@@ -213,9 +215,18 @@ Check the result before saving:
 - H2 numbers match the site's `h2_numbering` row in step 1; H3s have no numbers.
 - Exactly one `>>> Read more:` paragraph, in italics, sitting before an H2 in the middle of the body.
 - On a `feature_image_line` site, the first block is the `Feature image: <Unsplash link>` paragraph.
+- Every link opens in a new tab: `wp.data.select('core/editor').getEditedPostContent().match(/<a [^>]*>/g)` all carry `target="_blank"` (see below).
 - `counts` should hold `core/paragraph`, `core/heading`, `core/list`, `core/table`, `core/image` and no `core/html`. A `core/html` block means some HTML did not map to a block.
 - Verified on 6.9: a plain `<table>` becomes `core/table`, while a `<figure class="wp-block-table">` wrapper degrades it to `core/html`. A plain `<figure><img class="wp-image-ID"><figcaption>` becomes a clean `core/image` with url, alt, caption and the attachment id. `prepare_post.py` emits exactly that, so do not "improve" it with wp-block classes or width attributes.
 - Block count lands near 46 for a 1,200 word article.
+
+### Links open in a new tab (required, user's rule since 2026-12-01)
+
+Every link in the post, internal and external alike (the Read more link, source links in the
+text, the image caption credits, the `Feature image:` link), carries
+`target="_blank" rel="noreferrer noopener"`, the same attributes WordPress writes for "Open in new
+tab". `prepare_post.py` adds them to every `<a>` itself (`new_tab()`), and `rawHandler` keeps them.
+A link added by hand in the editor afterwards needs the same: tick "Open in new tab".
 
 ### Why not a payload file
 
@@ -226,22 +237,26 @@ a site turns out to allow text uploads. Two other routes are dead ends, already 
 never reaches the clipboard through the debugger API, and an https page cannot fetch a local server
 on `127.0.0.1`.
 
-## 5. Meta description and keyword
+## 5. Rank Math: SEO title, meta description and keyword
 
 ```js
 (() => {
-  const DESC = '<meta description>', KW = '<main keyword>';
+  const TITLE = '<title>', DESC = '<meta description>', KW = '<main keyword>';
   const d = wp.data.dispatch('rank-math'), s = wp.data.select('rank-math');
   if (!d) return 'no-store';
+  d.updateTitle(TITLE);
+  d.updateSerpTitle(TITLE);
   d.updateDescription(DESC);
   d.updateSerpDescription(DESC);
   d.updateKeywords(KW);
   d.updateSelectedKeyword(KW);
-  return JSON.stringify({desc: s.getDescription(), serp: s.getSerpDescription(), kw: s.getKeywords()});
+  return JSON.stringify({title: s.getTitle(), desc: s.getDescription(), serp: s.getSerpDescription(), kw: s.getKeywords()});
 })()
 ```
 
-All four actions exist and persist. Rank Math does not expose its meta over REST, so the way to
+**The Rank Math SEO title is always the exact post title** (the article's H1, same as the WordPress
+title), never the site's `%title% %sep% %sitename%` template or a rewrite (user's rule, 2026-12-01).
+All six actions exist and persist. Rank Math does not expose its meta over REST, so the way to
 confirm it saved is to reload the edit page and read `wp.data.select('rank-math').getDescription()`
 again, which step 6 does.
 
@@ -262,17 +277,55 @@ role cannot create a category, so if the name does not exist, say so instead of 
    false, then save. Check the result over REST (`/wp/v2/posts/<id>?context=edit`, `content.raw`),
    not from the editor store.
 2. Reload `<site>/wp-admin/post.php?post=<id>&action=edit` and verify what survived the save:
-   block count, 0 invalid, `featured_media`, and the Rank Math description and keyword from the store.
+   block count, 0 invalid, `featured_media`, and the Rank Math title, description and keyword from the
+   store (`getTitle()` must equal the post title). On the preview (`<site>/?p=<id>&preview=true`) the
+   `<title>` tag must also equal the post title.
 3. `mcp__chrome__take_screenshot`, plus one with `mcp__chrome__scroll` to `figure.wp-block-image img`, so the user sees the body image and the captions.
 4. `rm articles/<slug>.wp.html articles/<slug>.wp.json articles/<slug>.wp.txt`
 5. A "The backup of this post in your browser is different" notice in the editor is leftover local autosave from the empty auto-draft. Ignore it, never click **Restore the backup**.
 6. Publishing live happens only on an explicit ask. Then `editPost({status: 'publish'})` + `savePost()`, and report the live URL.
 
+## 6b. Word copy in the OneDrive folder (root-ai.com)
+
+Every root-ai.com article also goes into the user's OneDrive **RootAI** folder as a Word file
+("cho lên folder rootai trên word"). It is the user's own copy, not Google Drive. Do this after the
+draft is saved, or alone when the user only asks for the Word copy. Sites without
+`sites.<host>.word_folder` in `config.json` skip this step.
+
+1. Build the .docx from the seo-article output HTML (not from `<slug>.wp.html`: the Word copy keeps
+   the meta description line, the featured image and caption, the H1, and unnumbered H2s, the
+   same layout as the files already in that folder). The file name is the article title before the
+   colon, e.g. `Kids Eat Free Thursday.docx`. Write it to the scratchpad:
+   ```bash
+   python3 .claude/skills/wp-publish/scripts/html_to_docx.py \
+     output/rootai/<slug>/<slug>.html output/rootai/<slug>/images "<scratchpad>/<Short Title>.docx"
+   ```
+   Check it: `python3 -c "import docx,sys; d=docx.Document(sys.argv[1]); print(len(d.inline_shapes), len(d.tables)); [print(p.style.name, p.text) for p in d.paragraphs if p.style.name.startswith('Heading')]" "<file>"`
+   → 2 images, the article's tables, and the H1/H2/H3 outline. Run python3 without `-I`: python-docx
+   needs `typing_extensions` from the user site-packages.
+2. `mcp__chrome__new_tab` with `word_folder.open_url`. If it lands on a Microsoft sign-in page, ask
+   the user to sign in in that tab. Never type credentials. List the folder first and stop if a file
+   with that name is already there (ask: replace, or keep both):
+   `fetch(base + "/_api/web/GetFolderByServerRelativePath(decodedurl='" + folder + "')/Files?$select=Name", {headers: {Accept: 'application/json;odata=nometadata'}})`
+3. Add a file input on that page with `mcp__chrome__javascript_eval`:
+   `(() => { const i = document.createElement('input'); i.type = 'file'; i.id = '__cc_up'; document.body.appendChild(i); return 'ok'; })()`
+   then `mcp__chrome__upload_file` with selector `#__cc_up` and the .docx path.
+4. Read `scripts/onedrive_upload.js`, set its `CFG` line from `word_folder`, and send it whole in one
+   `mcp__chrome__javascript_eval`. It uploads through SharePoint REST with `overwrite=false` and
+   removes the input. `status` must be 200 and `length` the local file size.
+5. Open it in Word Online to check it renders:
+   `<base>/_layouts/15/Doc.aspx?sourcedoc=<folder>/<url-encoded file name>&action=default`. The page
+   is blank for a second or two, so `mcp__chrome__wait_for` an `iframe` before the screenshot.
+6. Put the Word link in the report.
+
+Verified 2026-12-01 with `Kids Eat Free Thursday.docx` (259 KB, both images embedded).
+
 ## 7. Report back
 
 Reply in the user's language (usually Vietnamese) with:
 - the edit link `<site>/wp-admin/post.php?post=<id>&action=edit`
-- what was set: title, slug, block count, featured image id, body image served from the Media Library, alt text on both, Rank Math description and focus keyword, Rank Math score if visible
+- what was set: title, slug, block count, featured image id, body image served from the Media Library, alt text on both, Rank Math SEO title, description and focus keyword, Rank Math score if visible
 - the Read more link: the linked title, its URL, its sheet row, and which section it sits after
 - what is left for the user: category, tags, the Publish button
+- for root-ai.com, the Word copy link in the OneDrive RootAI folder (step 6b)
 - any step that failed and what you did instead

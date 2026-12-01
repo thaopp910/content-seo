@@ -26,6 +26,8 @@ body H2 section (FAQs and Conclusion do not count), right before the next H2.
 A site with "feature_image_line": true gets "Feature image: <link>" as the first paragraph of the
 body, right under the title. The link is the Unsplash photo page from the featured image caption.
 
+Every <a> gets target="_blank" rel="noreferrer noopener": all links open in a new tab.
+
 --site picks the target site from config.json (default: its "site"). The site's "h2_numbering"
 decides the H2 numbers: "all" (1. … n. Conclusion included), "no-conclusion" (numbers up to and
 including FAQs, Conclusion bare), or "none".
@@ -128,6 +130,12 @@ def feature_image_url(images):
 def feature_line(url):
     u = html.escape(url, quote=True)
     return f'<p>Feature image: <a href="{u}">{u}</a></p>'
+
+
+def new_tab(page):
+    """Every link in the post, internal and external, opens in a new tab (user's rule, 2026-12-01).
+    Same attributes WordPress writes for "Open in new tab"."""
+    return re.sub(r'<a href="([^"]*)">', r'<a href="\1" target="_blank" rel="noreferrer noopener">', page)
 
 
 def render(body, images, urls, numbering="all"):
@@ -239,7 +247,7 @@ def main():
             sys.exit("Featured image caption has no Unsplash photo link (unsplash.com/photos/...), "
                      "needed for the 'Feature image:' line.")
         urls["feature_url"] = feature_url
-    page = render(body, images, urls, numbering)
+    page = new_tab(render(body, images, urls, numbering))
 
     # Main keyword: the first bolded phrase in the intro (the article rules require it there).
     main_kw = ""

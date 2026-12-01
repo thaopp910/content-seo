@@ -23,6 +23,9 @@ files are uploaded to the Media Library, to point the HTML at the WordPress copi
 same site, as an italic line: ">>> Read more: <linked title>". It goes at the end of the middle
 body H2 section (FAQs and Conclusion do not count), right before the next H2.
 
+A site with "feature_image_line": true gets "Feature image: <link>" as the first paragraph of the
+body, right under the title. The link is the Unsplash photo page from the featured image caption.
+
 --site picks the target site from config.json (default: its "site"). The site's "h2_numbering"
 decides the H2 numbers: "all" (1. … n. Conclusion included), "no-conclusion" (numbers up to and
 including FAQs, Conclusion bare), or "none".
@@ -113,6 +116,20 @@ def read_more(url, title):
             f"{html.escape(title, quote=False)}</a></em></p>")
 
 
+def feature_image_url(images):
+    """The Unsplash photo page linked in the featured image caption, e.g.
+    "(Image by [Unsplash](https://unsplash.com/photos/PG9FDJfKKsY))"."""
+    if not images:
+        return None
+    m = re.search(r"\((https?://(?:www\.)?unsplash\.com/photos/[^)\s]+)\)", images[0]["caption"])
+    return m.group(1) if m else None
+
+
+def feature_line(url):
+    u = html.escape(url, quote=True)
+    return f'<p>Feature image: <a href="{u}">{u}</a></p>'
+
+
 def render(body, images, urls, numbering="all"):
     """Body lines -> WordPress HTML. The featured image (index 0) is dropped.
 
@@ -185,6 +202,8 @@ def render(body, images, urls, numbering="all"):
         k = content[(len(content) + 1) // 2 - 1]
         at = h2_pos[k + 1][0] if k + 1 < len(h2_pos) else len(out)
         out.insert(at, read_more(urls["read_more_url"], urls["read_more_title"]))
+    if urls.get("feature_url"):
+        out.insert(0, feature_line(urls["feature_url"]))
     return "\n\n".join(out)
 
 
@@ -213,6 +232,13 @@ def main():
     lines = open(src, encoding="utf-8").read().splitlines()
     meta_desc, title, images, body = parse(lines)
     stem = re.sub(r"\.md$", "", os.path.basename(src))
+    feature_url = None
+    if site.get("feature_image_line"):
+        feature_url = feature_image_url(images)
+        if not feature_url:
+            sys.exit("Featured image caption has no Unsplash photo link (unsplash.com/photos/...), "
+                     "needed for the 'Feature image:' line.")
+        urls["feature_url"] = feature_url
     page = render(body, images, urls, numbering)
 
     # Main keyword: the first bolded phrase in the intro (the article rules require it there).
@@ -237,6 +263,7 @@ def main():
         "meta_description": meta_desc,
         "main_keyword": main_kw,
         "featured_image": {
+            "unsplash_url": feature_url,
             "file": local(f"{stem}-featured.jpg"),
             "alt": images[0]["alt"] if images else "",
             "caption": plain(images[0]["caption"]) if images else "",

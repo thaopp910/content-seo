@@ -70,6 +70,18 @@ H3s are never numbered. `prepare_post.py` adds the numbers itself and strips any
 the Markdown, so the `.md` file stays unnumbered. Before building the post, check it:
 `grep -o '<h2>[^<]*' articles/<slug>.wp.html` must match the site's row above, with no gap.
 
+**Feature image line (root-ai.com).** A site with `sites.<host>.feature_image_line: true` (only
+root-ai.com for now) gets this as the very first paragraph of the body, right under the title:
+
+```html
+<p>Feature image: <a href="https://unsplash.com/photos/PG9FDJfKKsY">https://unsplash.com/photos/PG9FDJfKKsY</a></p>
+```
+
+The link is the Unsplash photo page from the featured image caption ("Image by [Unsplash](…)"),
+not the images.unsplash.com file URL. It also shows as `featured_image.unsplash_url` in the printed
+JSON. If the caption has no `unsplash.com/photos/` link, the script stops: find the photo page and
+add it to the caption in the `.md` first. Check: `head -1 articles/<slug>.wp.html`.
+
 ## 2. Open Chrome, check the account, check for a duplicate
 
 1. `mcp__chrome__chrome_status`. If it is not connected, run the `ccchrome` skill first.
@@ -200,6 +212,7 @@ Check the result before saving:
   Library: re-run step 3's `prepare_post.py` with `--body-url` and `--body-id`, never paste the image.
 - H2 numbers match the site's `h2_numbering` row in step 1; H3s have no numbers.
 - Exactly one `>>> Read more:` paragraph, in italics, sitting before an H2 in the middle of the body.
+- On a `feature_image_line` site, the first block is the `Feature image: <Unsplash link>` paragraph.
 - `counts` should hold `core/paragraph`, `core/heading`, `core/list`, `core/table`, `core/image` and no `core/html`. A `core/html` block means some HTML did not map to a block.
 - Verified on 6.9: a plain `<table>` becomes `core/table`, while a `<figure class="wp-block-table">` wrapper degrades it to `core/html`. A plain `<figure><img class="wp-image-ID"><figcaption>` becomes a clean `core/image` with url, alt, caption and the attachment id. `prepare_post.py` emits exactly that, so do not "improve" it with wp-block classes or width attributes.
 - Block count lands near 46 for a 1,200 word article.

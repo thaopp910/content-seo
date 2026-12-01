@@ -26,6 +26,8 @@ at the Media Library copy.
 same site, as an italic line: ">>> Read more: <linked title>". It goes at the end of the middle
 body H2 section (FAQs and Conclusion do not count), right before the next H2.
 
+Every <a> gets target="_blank" rel="noreferrer noopener": all links open in a new tab.
+
 --site picks the target site from config.json (default: its "site"). The site's "h2_numbering"
 decides the H2 numbers: "all" (1. … n. Conclusion included), "no-conclusion" (numbers up to and
 including FAQs, Conclusion bare), or "none".
@@ -128,6 +130,12 @@ def feature_line(img):
 def read_more(url, title):
     return (f'<p><em>&gt;&gt;&gt; Read more: <a href="{html.escape(url, quote=True)}">'
             f"{html.escape(title, quote=False)}</a></em></p>")
+
+
+def new_tab(page):
+    """Every link in the post, internal and external, opens in a new tab (user's rule, 2026-12-01).
+    Same attributes WordPress writes for "Open in new tab"."""
+    return re.sub(r'<a href="([^"]*)">', r'<a href="\1" target="_blank" rel="noreferrer noopener">', page)
 
 
 def render(body, images, urls, numbering="all"):
@@ -233,7 +241,7 @@ def main():
     lines = open(src, encoding="utf-8").read().splitlines()
     meta_desc, title, images, body = parse(lines)
     stem = re.sub(r"\.md$", "", os.path.basename(src))
-    page = render(body, images, urls, numbering)
+    page = new_tab(render(body, images, urls, numbering))
 
     # Main keyword: the first bolded phrase in the intro (the article rules require it there).
     main_kw = ""

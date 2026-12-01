@@ -127,12 +127,13 @@ team's keyword sheet. That article must already be **Live** on this same site. T
 italic line `>>> Read more: <title>`, with the title hyperlinked:
 
 ```html
-<p><em>&gt;&gt;&gt; Read more: <a href="https://root-ai.com/chick-fil-a-kids-eat-free">Chick-fil-A Kids Eat Free: Which Nights and Locations Offer It?</a></em></p>
+<p><em>&gt;&gt;&gt; Read more: <a href="https://root-ai.com/chick-fil-a-kids-eat-free" target="_blank" rel="noreferrer noopener">Chick-fil-A Kids Eat Free: Which Nights and Locations Offer It?</a></em></p>
 ```
 
 The whole line is italic, including `>>> Read more:`. Only the title is linked. This same format is
 used on every site. Older posts on Vanity, HealthiestCities and Botlanta use background boxes, bold
-text or `target="_blank"`. Do not copy those: the user chose this plain italic line for all sites.
+text. Do not copy those: the user chose this plain italic line for all sites. Like every link in
+the post, it opens in a new tab (see "Links open in a new tab" in step 4).
 
 1. Open the sheet in a new tab: `mcp__chrome__new_tab` with `sheet.url` from `config.json`. It is
    an .xlsx on SharePoint, and the user's Microsoft login in Chrome handles access. If it lands on a
@@ -201,6 +202,7 @@ Check the result before saving:
 - H2 numbers match the site's `h2_numbering` row in step 1; H3s have no numbers.
 - Exactly one `>>> Read more:` paragraph, in italics, sitting before an H2 in the middle of the body.
 - The **first block** is the paragraph `Feature image: <source URL>`, linked, and `core/image` count is 1 (the body image only).
+- Every link opens in a new tab: `wp.data.select('core/editor').getEditedPostContent().match(/<a [^>]*>/g)` all carry `target="_blank"` (see below).
 - `counts` should hold `core/paragraph`, `core/heading`, `core/list`, `core/table`, `core/image` and no `core/html`. A `core/html` block means some HTML did not map to a block.
 - Verified on 6.9: a plain `<table>` becomes `core/table`, while a `<figure class="wp-block-table">` wrapper degrades it to `core/html`. A plain `<figure><img class="wp-image-ID"><figcaption>` becomes a clean `core/image` with url, alt, caption and the attachment id. `prepare_post.py` emits exactly that, so do not "improve" it with wp-block classes or width attributes.
 - Block count lands near 46 for a 1,200 word article.
@@ -219,6 +221,14 @@ image's source page, the URL itself as the link text:
 **not** put in the body: it is only `featured_media`, and the Astra theme shows it above the title.
 Do not touch the "Show featured image in the posts lists only" checkbox (`ast-featured-img` stays
 empty). Older posts on the site (before 2026-12-01) do not have this line; do not copy them here.
+
+### Links open in a new tab (required, user's rule since 2026-12-01)
+
+Every link in the post, internal and external alike (the Read more link, source links in the
+text, the image caption credits, the `Feature image:` link), carries
+`target="_blank" rel="noreferrer noopener"`, the same attributes WordPress writes for "Open in new
+tab". `prepare_post.py` adds them to every `<a>` itself (`new_tab()`), and `rawHandler` keeps them.
+A link added by hand in the editor afterwards needs the same: tick "Open in new tab".
 
 ### Why not a payload file
 

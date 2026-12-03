@@ -1,6 +1,6 @@
 ---
 name: wp-publish
-description: Publish a finished article from this repo to WordPress through Claude in Chrome. Reads the article Markdown, uploads both images to the Media Library, builds the post as real Gutenberg blocks, sets the featured image and the Rank Math SEO title (= post title) and meta description, and saves it as a draft. For root-ai.com it also puts a Word (.docx) copy in the OneDrive RootAI folder. Use when the user asks to publish or upload an article to WordPress ("đăng bài lên WordPress", "publish bài này", "lên bài", "đăng lên wp"), or to put an article in the rootai Word folder ("cho lên folder rootai trên word", "up lên onedrive").
+description: Publish a finished article from this repo to WordPress through Claude in Chrome. Reads the article Markdown, uploads both images to the Media Library, builds the post as real Gutenberg blocks, sets the featured image and the Rank Math SEO title (= post title) and meta description, and saves it as a draft. On every site it also puts a Word (.docx) copy in that site's OneDrive folder (RootAI, Healthiest cities, Vanitynoapologies, botlanta). Use when the user asks to publish or upload an article to WordPress ("đăng bài lên WordPress", "publish bài này", "lên bài", "đăng lên wp"), or to put an article in its OneDrive Word folder ("cho lên folder rootai trên word", "up lên onedrive").
 ---
 
 # WordPress Publisher
@@ -11,7 +11,9 @@ Verified end to end on root-ai.com (WordPress 6.9, Gutenberg, Rank Math) on 2026
 
 ## Settings
 
-`config.json` next to this file holds the defaults.
+`config.json` next to this file holds the defaults. Private values (OneDrive share link and paths, contact emails) live in
+`config.local.json`, which is git-ignored because the repo is public. Never move them back into
+`config.json`.
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -24,7 +26,7 @@ Verified end to end on root-ai.com (WordPress 6.9, Gutenberg, Rank Math) on 2026
 | `default_category` | null | Set only if the user names a category. |
 | `sheet` | PBNs keyword sheet | SharePoint .xlsx used to pick the internal link: `url`, `sp_site`, `file_id`. The tab comes from `sites.<host>.sheet_tab`. |
 | `role` | `author` | The logged-in account on root-ai.com is **Silvia Heart**, role `author`. |
-| `sites.<host>.word_folder` | root-ai.com only | OneDrive folder for the Word copy (step 6b): `open_url` (the folder link the user gave), `base` and `folder` for the REST upload. |
+| `sites.<host>.word_folder` | every site, in `config.local.json` | OneDrive folder for the Word copy (step 6b), kept out of git because the repo is public: `open_url` (the folder link the user gave), `base` and `folder` for the REST upload. |
 
 The role notes below are for root-ai.com. On another site, check the account and role in step 2 the
 first time, and add what you find to that site's entry in `config.json`.
@@ -71,8 +73,8 @@ H3s are never numbered. `prepare_post.py` adds the numbers itself and strips any
 the Markdown, so the `.md` file stays unnumbered. Before building the post, check it:
 `grep -o '<h2>[^<]*' articles/<slug>.wp.html` must match the site's row above, with no gap.
 
-**Feature image line (root-ai.com).** A site with `sites.<host>.feature_image_line: true` (only
-root-ai.com for now) gets this as the very first paragraph of the body, right under the title:
+**Feature image line (every site).** A site with `sites.<host>.feature_image_line: true` (all four sites since
+2026-12-03: root-ai.com and the PBNs Vanity, HealthiestCities, Botlanta; turn it on for any new site too) gets this as the very first paragraph of the body, right under the title:
 
 ```html
 <p>Feature image: <a href="https://unsplash.com/photos/PG9FDJfKKsY">https://unsplash.com/photos/PG9FDJfKKsY</a></p>
@@ -285,12 +287,14 @@ role cannot create a category, so if the name does not exist, say so instead of 
 5. A "The backup of this post in your browser is different" notice in the editor is leftover local autosave from the empty auto-draft. Ignore it, never click **Restore the backup**.
 6. Publishing live happens only on an explicit ask. Then `editPost({status: 'publish'})` + `savePost()`, and report the live URL.
 
-## 6b. Word copy in the OneDrive folder (root-ai.com)
+## 6b. Word copy in the OneDrive folder (every site)
 
-Every root-ai.com article also goes into the user's OneDrive **RootAI** folder as a Word file
-("cho lên folder rootai trên word"). It is the user's own copy, not Google Drive. Do this after the
+Every article also goes into that site's folder in the user's OneDrive as a Word file ("cho lên
+folder rootai trên word"; since 2026-12-03 for all sites): root-ai.com → **RootAI**,
+healthiestcities.org → **Healthiest cities**, vanitynoapologies.com → **Vanitynoapologies**,
+botlanta.org → **botlanta**. The paths are `sites.<host>.word_folder` in `config.local.json`. It is the user's own copy, not Google Drive. Do this after the
 draft is saved, or alone when the user only asks for the Word copy. Sites without
-`sites.<host>.word_folder` in `config.json` skip this step.
+`sites.<host>.word_folder` in `config.local.json` skip this step.
 
 1. Build the .docx from the seo-article output HTML (not from `<slug>.wp.html`: the Word copy keeps
    the meta description line, the featured image and caption, the H1, and unnumbered H2s, the
@@ -299,6 +303,14 @@ draft is saved, or alone when the user only asks for the Word copy. Sites withou
    ```bash
    python3 .claude/skills/wp-publish/scripts/html_to_docx.py \
      output/rootai/<slug>/<slug>.html output/rootai/<slug>/images "<scratchpad>/<Short Title>.docx"
+   ```
+   For an article that lives in `articles/` (the PBN sites), build its HTML without touching the
+   clipboard, and give the script a folder that holds only this article's two images (it picks the
+   `*-featured` file first, so the shared `articles/images/` folder would mix articles up):
+   ```bash
+   mkdir -p "<scratchpad>/docx/<slug>/images" && cp articles/images/<slug>-featured.jpg articles/images/<slug>.jpg "<scratchpad>/docx/<slug>/images/"
+   python3 -c "import sys; sys.path.insert(0,'.claude/skills/seo-article/scripts'); import md_to_clipboard as m; open('articles/<slug>.html','w',encoding='utf-8').write(m.convert(open('articles/<slug>.md',encoding='utf-8').read().splitlines()))"
+   python3 .claude/skills/wp-publish/scripts/html_to_docx.py articles/<slug>.html "<scratchpad>/docx/<slug>/images" "<scratchpad>/docx/<slug>/<Short Title>.docx"
    ```
    Check it: `python3 -c "import docx,sys; d=docx.Document(sys.argv[1]); print(len(d.inline_shapes), len(d.tables)); [print(p.style.name, p.text) for p in d.paragraphs if p.style.name.startswith('Heading')]" "<file>"`
    → 2 images, the article's tables, and the H1/H2/H3 outline. Run python3 without `-I`: python-docx
@@ -318,7 +330,8 @@ draft is saved, or alone when the user only asks for the Word copy. Sites withou
    is blank for a second or two, so `mcp__chrome__wait_for` an `iframe` before the screenshot.
 6. Put the Word link in the report.
 
-Verified 2026-12-01 with `Kids Eat Free Thursday.docx` (259 KB, both images embedded).
+Verified 2026-12-01 with `Kids Eat Free Thursday.docx` (259 KB, both images embedded), and on
+2026-12-03 with `Scroll Lock on Laptop.docx` in Healthiest cities (209 KB).
 
 ## 7. Report back
 
@@ -327,5 +340,5 @@ Reply in the user's language (usually Vietnamese) with:
 - what was set: title, slug, block count, featured image id, body image served from the Media Library, alt text on both, Rank Math SEO title, description and focus keyword, Rank Math score if visible
 - the Read more link: the linked title, its URL, its sheet row, and which section it sits after
 - what is left for the user: category, tags, the Publish button
-- for root-ai.com, the Word copy link in the OneDrive RootAI folder (step 6b)
+- the Word copy link in the site's OneDrive folder (step 6b)
 - any step that failed and what you did instead

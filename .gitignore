@@ -3,3 +3,6 @@
 articles/*.wp.txt
 articles/*.wp.html
 articles/*.wp.json
+
+# Private wp-publish values (repo is public)
+.claude/skills/wp-publish/config.local.json

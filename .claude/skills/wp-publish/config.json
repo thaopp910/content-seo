@@ -18,22 +18,29 @@
       "h2_numbering": "all",
       "wp_admin": "ok",
       "note": "Account Silvia Heart (author). Verified end to end 2026-11-30.",
-      "feature_image_line": true
+      "feature_image_line": true,
+      "word_folder": "in config.local.json (not in git)"
     },
     "vanitynoapologies.com": {
       "sheet_tab": "Vanitynoapologies",
       "h2_numbering": "no-conclusion",
-      "wp_admin": "blocked by Cloudflare from this machine on 2026-11-30"
+      "wp_admin": "2026-12-02: no longer blocked by Cloudflare, reaches wp-login.php. Login needs an email confirmation code sent to the user's work inbox; none had arrived since 2026-11-28. Same for Botlanta and HealthiestCities. Contact details in config.local.json.",
+      "feature_image_line": true,
+      "word_folder": "in config.local.json (not in git)"
     },
     "healthiestcities.org": {
       "sheet_tab": "HealthiestCities",
       "h2_numbering": "none",
-      "wp_admin": "blocked by Cloudflare from this machine on 2026-11-30"
+      "wp_admin": "ok on 2026-12-03 (blocked by Cloudflare earlier the same day and on 2026-11-30; works when the user's network/VPN allows it). Account Tara P. (id 23, author).",
+      "feature_image_line": true,
+      "word_folder": "in config.local.json (not in git)"
     },
     "botlanta.org": {
       "sheet_tab": "Botlanta",
       "h2_numbering": "no-conclusion",
-      "wp_admin": "blocked by Cloudflare from this machine on 2026-11-30"
+      "wp_admin": "blocked by Cloudflare from this machine on 2026-11-30",
+      "feature_image_line": true,
+      "word_folder": "in config.local.json (not in git)"
     }
   }
 }

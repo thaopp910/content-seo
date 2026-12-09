@@ -69,11 +69,26 @@ Always research before writing a single line. Never write from memory alone.
 
 **Keywords**
 - Main keyword: about 1% density, so aim for 0.9% to 1.2% (1,000 words means about 10 uses, 1,200 words about 11 to 13). It must appear, in bold, in the intro and the conclusion.
-- The exact main keyword phrase must reach about 1% on its own. The user's SEO tool counts only the exact phrase, not variants (a past article showed 0.31% there while variants made it 1.17% here). Plan 8 to 10 exact uses per 1,000 words from the first draft. Easy places: H1, intro, H2 and H3 headings, a short question opener in each H2 lead ("Does X work without Y? Mostly yes."), FAQ, and conclusion. Variants are extra, never a substitute. The first `--main` passed to the checker is treated as the exact phrase and is checked separately.
+- The exact main keyword phrase must reach about 1% on its own. The user's SEO tool counts only the exact phrase, not variants (a past article showed 0.31% there while variants made it 1.17% here). Plan 8 to 10 exact uses per 1,000 words from the first draft. Variants are extra, never a substitute. The first `--main` passed to the checker is treated as the exact phrase and is checked separately.
 - Count each use only once. "how to reset HP laptop" is one use, not one for the full phrase plus one for "reset HP laptop" inside it. The checker now counts this way. If you ever count by hand, use the same rule.
-- Spread uses across the article: H1, intro, several H2 bodies, FAQ, and conclusion. Image alt text and captions do not count toward density. Short variants ("reset an HP laptop", "reset your HP laptop") help reach 1% without repeating the full phrase awkwardly.
+- Image alt text and captions do not count toward density.
+
+**Keyword placement (natural, evenly spread, never stuffed)**
+
+The density stays at 1%. What changes is *where* the uses go. Past articles crammed 4 to 5 uses into the first 150 words (H1, intro, first H2, its lead, first H3, only 5 to 30 words apart) and then went 200 to 500 words without one. That reads as stuffing even at 1%.
+
+- **Plan the spots before writing.** Divide the word target by the number of uses to get the average gap (1,200 words / 12 uses = one use every ~100 words). Map each use to a section so they land roughly that far apart: intro, then one per H2 section, one or two in the FAQ, one in the conclusion.
+- **Spacing.** At least 50 words between any two uses (the H1 does not count). No stretch longer than 2.5 times the average gap without a use. The checker enforces both and prints the gaps.
+- **One use per paragraph, at most.** A heading and the first sentence under it never both carry the keyword.
+- **Headings: few, not stacked.** Besides the H1, put the keyword in at most 2 to 3 H2/H3 headings across the article (an FAQ question counts). Never in two neighboring headings, and never in an H3 right under an H2 that has it.
+- **It must fit the sentence grammatically.** If the sentence reads oddly when you say it aloud, rewrite it. A question-shaped keyword ("how to stop shoes from squeaking") is a clause, not a noun. Never use it as a subject or after an article or preposition:
+  - Wrong: "The first step in how to stop shoes from squeaking costs nothing." / "So, how to stop shoes from squeaking depends on the cause." / "Sometimes how to stop shoes from squeaking comes down to a repair."
+  - Right: "If you want to know how to stop shoes from squeaking, start with the insole." / "Learning how to stop shoes from squeaking saves a trip to the cobbler." / "This guide shows how to stop shoes from squeaking on any floor."
+  - "Near me" and other search-style keywords fit best in headings, FAQ questions, or as the search itself ("A quick search for fish market near me shows...").
+- **Vary the frame.** Do not reuse the same lead-in twice ("Here is how to...", "This is how to..."). Rotate between "learn / know / figure out / shows / explains / wondering / if you want to".
+- **Where to add a missing use.** Put it in the longest stretch the checker reports, inside a paragraph that has no use yet, in a sentence where it adds meaning. Never add a throwaway question opener ("Does X work? Mostly yes.") just to hit the count.
+- Short variants ("reset an HP laptop", "reset your HP laptop") are extra natural uses, and the same spacing rules apply to them.
 - Secondary keywords: each appears at least once, naturally, in body text. If one already appears in a heading, that counts and you can skip it.
-- Never stuff keywords into one paragraph.
 
 **Accuracy and naming**
 - Capitalize brands and product names correctly: Samsung, Android, iPhone, iPad, macOS, Windows, AirPlay, Wi-Fi, USB-C, HDMI, PS5, Xbox, Nintendo Switch, YouTube, etc.
@@ -100,8 +115,12 @@ Always research before writing a single line. Never write from memory alone.
      --max-words 1200 --main "laptop as monitor" --main "laptop as a monitor" \
      --secondary "how to use a laptop as a monitor" --secondary "how to use laptop as second monitor"
    ```
-   Pass the exact main keyword as the first `--main`, then every variant (e.g. `--main "how to reset hp laptop" --main "reset an hp laptop" --main "reset your hp laptop"`). Overlapping variants are counted once, so the reported density is the real one. The check fails outside 0.85% to 1.3% for a 1% target. If density is low, add natural uses in body paragraphs that do not have one yet.
-3. Fix every FAIL (word count, dashes, density, missing intro/conclusion keyword, missing secondary keyword, FAQ over 80 words, long sentences, more than 1 external link). Re-run until it passes.
+   Pass the exact main keyword as the first `--main`, then every variant (e.g. `--main "how to reset hp laptop" --main "reset an hp laptop" --main "reset your hp laptop"`). Overlapping variants are counted once, so the reported density is the real one. The check fails outside 0.85% to 1.3% for a 1% target. If density is low, add a natural use in the longest keyword-free stretch the checker reports.
+3. Fix every FAIL (word count, dashes, density, keyword spacing, keyword twice in a paragraph, keyword forced in as a noun, missing intro/conclusion keyword, missing secondary keyword, FAQ over 80 words, long sentences, more than 1 external link). Re-run until it passes.
+   - "only N words apart": move one of the two uses to the next section that lacks one, or swap it for a pronoun or plain wording ("these fixes", "the noise").
+   - "N words without the keyword": add one natural use in that stretch.
+   - "forced in as a noun": rewrite the sentence with a frame like "if you want to know how to...", or drop that use and place it elsewhere.
+4. Finally, read the intro and the first H2 aloud. If the keyword shows up more than twice in the first ~150 words, thin it out.
 
 See `references/example-article.md` for an article that passes all the rules.
 

@@ -55,7 +55,7 @@ Default to the article the user just finished. With no name given, use the newes
 python3 .claude/skills/wp-publish/scripts/prepare_post.py articles/<slug>.md --site <host>
 ```
 
-It writes `<slug>.wp.html` (body HTML), `<slug>.wp.json` (title, meta description, main keyword, image paths, alt text) and `<slug>.wp.txt` (the same thing as one JSON payload). Read the printed JSON. Check the title, the meta description, the main keyword, and that both image files exist. If an image path is `null`, say which file is missing and stop.
+It writes `<slug>.wp.html` (body HTML), `<slug>.wp.json` (title, meta description, main keyword, image paths, alt text, captions) and `<slug>.wp.txt` (the same thing as one JSON payload). Read the printed JSON. Check the title, the meta description, the main keyword, and that both image files exist. If an image path is `null`, say which file is missing and stop.
 
 The body HTML on purpose has no meta description line, no H1 and no featured image. The title becomes the post title, the featured image becomes featured media, the meta description goes to Rank Math.
 
@@ -132,7 +132,21 @@ uses for the featured image on archive pages:
 wp.apiFetch({path: '/wp/v2/media/<featured id>', method: 'POST', data: {alt_text: '<featured alt>'}})
 ```
 
-Do the same for the body image id. Pick the newest id per file: `<slug>-featured` and `<slug>`. A
+Do the same for the body image id.
+
+**Featured image caption (required, every site).** Also save the caption on the featured image, so
+its Caption field in the Media Library is never empty. Send `featured_image.caption_html` from the
+JSON: the caption sentence with the main keyword plus the photo credit, already in italics.
+
+```js
+wp.apiFetch({path: '/wp/v2/media/<featured id>', method: 'POST', data: {caption: `<featured_image.caption_html>`}})
+  .then(m => m.caption.raw)
+```
+
+The result must start with `<em>` and contain the main keyword. If `prepare_post.py` printed a
+caption WARNING, fix the caption in the `.md` and re-run it first.
+
+Pick the newest id per file: `<slug>-featured` and `<slug>`. A
 `-1` or `-2` suffix in a slug means an older copy already existed, so take the highest id.
 
 ## 3b. Pick one internal link from the keyword sheet (required)
@@ -145,9 +159,10 @@ italic line `>>> Read more: <title>`, with the title hyperlinked:
 <p><em>&gt;&gt;&gt; Read more: <a href="https://root-ai.com/chick-fil-a-kids-eat-free" target="_blank" rel="noreferrer noopener">Chick-fil-A Kids Eat Free: Which Nights and Locations Offer It?</a></em></p>
 ```
 
-The whole line is italic, including `>>> Read more:`. Only the title is linked. This same format is
-used on every site. Older posts on Vanity, HealthiestCities and Botlanta use background boxes, bold
-text. Do not copy those: the user chose this plain italic line for all sites. Like every link in
+The whole line is italic, including `>>> Read more:`. Only the title is linked. The paragraph has a
+light gray background, `#f5f5f5` (user's rule, 2026-12-30), which step 4 sets on the block. This same
+format is used on every site. Older posts on Vanity, HealthiestCities and Botlanta use other box
+colors and bold text. Do not copy those. Like every link in
 the post, it opens in a new tab (see "Links open in a new tab" in step 4).
 
 1. Open the sheet in a new tab: `mcp__chrome__new_tab` with `sheet.url` from `config.json`. It is
@@ -194,7 +209,12 @@ The script places the line at the end of the middle body H2 section, right befor
 ```js
 (() => {
   const HTML = `<paste the whole contents of <slug>.wp.html here>`;
-  const blocks = wp.blocks.rawHandler({HTML});
+  const blocks = wp.blocks.rawHandler({HTML}).map(b =>
+    b.name === 'core/paragraph' && /^<em>(>|&gt;){3} Read more:/.test(String(b.attributes.content))
+      ? wp.blocks.createBlock('core/paragraph', {...b.attributes, style: {color: {background: '#f5f5f5'}}})
+      : b);
+  const gray = blocks.filter(b => b.attributes.style?.color?.background === '#f5f5f5').length;
+  if (gray !== 1) return 'STOP: expected 1 gray Read more block, got ' + gray;
   const notMedia = blocks.filter(b => b.name === 'core/image' &&
     !(b.attributes.id && String(b.attributes.url).startsWith(location.origin + '/wp-content/uploads/')));
   if (notMedia.length) return 'STOP: image not from the Media Library: ' + notMedia.map(b => b.attributes.url).join(', ');
@@ -208,14 +228,15 @@ The script places the line at the end of the middle body H2 section, right befor
 ```
 
 `rawHandler` is the function Gutenberg itself uses for pasted HTML, so the result is identical to a
-manual paste. Before sending, confirm the HTML has no backtick and no `${`, which would break the
+manual paste, except that the Read more block also gets its gray background. Before sending, confirm the HTML has no backtick and no `${`, which would break the
 template literal: `grep -c '`' articles/<slug>.wp.html; grep -c '\${' articles/<slug>.wp.html`.
 
 Check the result before saving:
 - `bad` must be empty. A `STOP:` result means the body image still points outside the Media
   Library: re-run step 3's `prepare_post.py` with `--body-url` and `--body-id`, never paste the image.
 - H2 numbers match the site's `h2_numbering` row in step 1; H3s have no numbers.
-- Exactly one `>>> Read more:` paragraph, in italics, sitting before an H2 in the middle of the body.
+- Exactly one `>>> Read more:` paragraph, in italics, on a `#f5f5f5` background, sitting before an H2 in the middle of the body.
+- The body image caption is in italics (`<figcaption …><em>…</em></figcaption>`) and contains the main keyword.
 - On a `feature_image_line` site, the first block is the `Feature image: <Unsplash link>` paragraph.
 - Every link opens in a new tab: `wp.data.select('core/editor').getEditedPostContent().match(/<a [^>]*>/g)` all carry `target="_blank"` (see below).
 - `counts` should hold `core/paragraph`, `core/heading`, `core/list`, `core/table`, `core/image` and no `core/html`. A `core/html` block means some HTML did not map to a block.
@@ -279,7 +300,8 @@ role cannot create a category, so if the name does not exist, say so instead of 
    false, then save. Check the result over REST (`/wp/v2/posts/<id>?context=edit`, `content.raw`),
    not from the editor store.
 2. Reload `<site>/wp-admin/post.php?post=<id>&action=edit` and verify what survived the save:
-   block count, 0 invalid, `featured_media`, and the Rank Math title, description and keyword from the
+   block count, 0 invalid, `featured_media`, the Read more paragraph still saved with
+   `background-color:#f5f5f5`, the italic captions, and the Rank Math title, description and keyword from the
    store (`getTitle()` must equal the post title). On the preview (`<site>/?p=<id>&preview=true`) the
    `<title>` tag must also equal the post title.
 3. `mcp__chrome__take_screenshot`, plus one with `mcp__chrome__scroll` to `figure.wp-block-image img`, so the user sees the body image and the captions.
@@ -337,7 +359,7 @@ Verified 2026-12-01 with `Kids Eat Free Thursday.docx` (259 KB, both images embe
 
 Reply in the user's language (usually Vietnamese) with:
 - the edit link `<site>/wp-admin/post.php?post=<id>&action=edit`
-- what was set: title, slug, block count, featured image id, body image served from the Media Library, alt text on both, Rank Math SEO title, description and focus keyword, Rank Math score if visible
+- what was set: title, slug, block count, featured image id, body image served from the Media Library, alt text and italic captions on both, Rank Math SEO title, description and focus keyword, Rank Math score if visible
 - the Read more link: the linked title, its URL, its sheet row, and which section it sits after
 - what is left for the user: category, tags, the Publish button
 - the Word copy link in the site's OneDrive folder (step 6b)

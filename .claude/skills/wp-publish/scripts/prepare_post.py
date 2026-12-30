@@ -26,6 +26,10 @@ body H2 section (FAQs and Conclusion do not count), right before the next H2.
 A site with "feature_image_line": true gets "Feature image: <link>" as the first paragraph of the
 body, right under the title. The link is the Unsplash photo page from the featured image caption.
 
+Captions are always italic. featured_image.caption_html in the JSON is the caption to save on the
+featured image in the Media Library. The gray background of the Read more line is not in the HTML:
+rawHandler can drop inline styles, so SKILL.md step 4 sets it on the block.
+
 Every <a> gets target="_blank" rel="noreferrer noopener": all links open in a new tab.
 
 --site picks the target site from config.json (default: its "site"). The site's "h2_numbering"
@@ -54,12 +58,17 @@ def plain(s):
     return s.replace("**", "").replace("*", "").strip()
 
 
+def caption_html(caption):
+    """Captions are always italic, credit link included (user's rule, 2026-12-30)."""
+    return f"<em>{inl(caption.replace('*', ''))}</em>" if caption else ""
+
+
 def figure(src, alt, caption, img_id=None):
     """Plain <figure> on purpose: Gutenberg's rawHandler turns it into a clean core/image
     block, and reads the attachment id back out of the wp-image-<id> class. A
     wp-block-image class or a width attribute only ends up duplicated in the block."""
     img_cls = f' class="wp-image-{img_id}"' if img_id else ""
-    cap = f"<figcaption>{inl(caption)}</figcaption>" if caption else ""
+    cap = f"<figcaption>{caption_html(caption)}</figcaption>" if caption else ""
     return (
         f'<figure><img src="{html.escape(src, quote=True)}" '
         f'alt="{html.escape(alt, quote=True)}"{img_cls}/>{cap}</figure>'
@@ -275,6 +284,7 @@ def main():
             "file": local(f"{stem}-featured.jpg"),
             "alt": images[0]["alt"] if images else "",
             "caption": plain(images[0]["caption"]) if images else "",
+            "caption_html": new_tab(caption_html(images[0]["caption"])) if images else "",
         },
         "body_image": {
             "file": local(f"{stem}.jpg"),
@@ -305,6 +315,12 @@ def main():
 
     print(json.dumps(info, indent=2, ensure_ascii=False))
     print(f"\nWrote {info['html_file']}, {json_file} and {payload_file}")
+    for name in ("featured_image", "body_image"):
+        cap = info[name]["caption"]
+        if not cap:
+            print(f"WARNING: {name} has no caption. Add one with the main keyword to the .md.")
+        elif main_kw and main_kw.lower() not in cap.lower():
+            print(f"WARNING: {name} caption does not contain the main keyword '{main_kw}'.")
     if not urls["body_url"]:
         print("Body image still points at the original URL. Re-run with --body-url/--body-id after the upload.")
     if not urls["read_more_url"]:

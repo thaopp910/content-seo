@@ -147,8 +147,7 @@ Every article gets exactly 2 images: 1 featured image and 1 body image. Source t
 
    - Featured image block goes right after the meta description, before the H1. Size 1200 x 800.
    - Body image block goes around the middle of the article (about 50% of the words), never in the first H2 near the top. Place it between paragraphs or before an H3 in the section that sits at the halfway point, and pick a photo that fits that section. Size 800 x 535 (`?w=800&h=535&fit=crop&q=80&fm=jpg`).
-   - Alt text and caption must both contain the main keyword, on **both** images. The featured image always needs its own caption, never leave it out: `wp-publish` also saves it in the Media Library.
-   - Captions are always in italics: keep the single `*` around the whole caption line, credit included. The visible `Alt text:` line sits above the image, the caption below it.
+   - Alt text and caption must both contain the main keyword. The visible `Alt text:` line sits above the image, the caption below it.
    - For Pexels, the caption ends with `(Image by [Pexels](<photo page URL>))`.
 4. Save both files to `articles/images/`, named after the main keyword with hyphens. Download a larger source first (e.g. `?w=1800&q=90&fm=jpg`, use `curl --max-time 45`), then resize and compress:
    ```bash
@@ -157,9 +156,7 @@ Every article gets exactly 2 images: 1 featured image and 1 body image. Source t
    ```
    Featured: exactly 1200 x 800, max 200 KB. Body: exactly 800 x 535, max 100 KB.
 
-Run the checker again once the images are in. It fails when a caption is missing, not in italics, or has no main keyword. It leaves image blocks out of the word count and density, so credit links do not count against the 1 external link.
-
-**Internal link:** do not add one in the Markdown. `wp-publish` adds it on every site as an italic `>>> Read more:` line on a light gray background (`#f5f5f5`).
+The checker ignores image blocks, so credit links do not count against the 1 external link.
 
 ## 6. Deliver as rich text
 

@@ -99,9 +99,24 @@ def main():
     args = ap.parse_args()
 
     raw = open(args.file, encoding="utf-8").read()
+    fails = []
+
+    # Every image needs an italic caption with the main keyword right below it.
+    src_lines = [l.strip() for l in raw.splitlines() if l.strip()]
+    for k, l in enumerate(src_lines):
+        if not re.match(r"!\[[^\]]*\]\([^)]+\)$", l):
+            continue
+        cap = src_lines[k + 1] if k + 1 < len(src_lines) else ""
+        if "(Image by [" not in cap:
+            fails.append(f"Image has no caption: {l[:60]}...")
+        else:
+            if not re.match(r"\*[^*].*[^*]\*$", cap):
+                fails.append(f"Image caption not in italics: {cap[:80]}...")
+            if args.main and not count(cap, args.main):
+                fails.append(f"Main keyword missing from image caption: {cap[:80]}...")
+
     # Image blocks (label, alt text line, image, "(Image by ...)" caption) are not body text or external links.
     raw = re.sub(r"^(\*\*(?:Featured|Body) image\*\*.*|Alt text: .*|!\[[^\]]*\]\([^)]*\)|\*.*\(Image by \[.*\*)\s*$", "", raw, flags=re.M)
-    fails = []
 
     meta = re.search(r"^> Meta description: (.*)$", raw, flags=re.M)
     if not meta:

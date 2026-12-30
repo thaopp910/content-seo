@@ -66,6 +66,21 @@ Pick the shape that fits the search intent. Examples of different shapes:
 
 These are starting points, not templates. Mix, reorder, or drop sections based on research.
 
+### Flow: one connected story, not a list of answers
+
+An outline must read as one line of thought. If the H2s are only separate questions answered one by one, the article turns into a long FAQ page. That is a failed outline, even when every section is useful.
+
+1. **Set the through-line first.** Before drafting headings, write one sentence: where the reader starts (their problem or question), what they need to understand along the way, and what they can do or decide at the end. Drop or move any section that does not serve it.
+2. **Order H2s by dependency.** Each H2 uses what the previous one established, or answers the question it naturally raises. H3s need a logical order too (sequence, most to least common, easy to hard, broad to specific).
+3. **Write a transition note under every body H2** (all H2s except FAQs and Conclusion): a `> Mạch:` line in Vietnamese, 1 to 3 short sentences, saying what this section picks up from the previous one and which open question it leaves for the next. The first H2 picks up from the intro. The last body H2 closes the through-line. The H2 before a group of H3s also says how those H3s relate.
+4. **Make the link about content.** "Sau khi biết specs, giờ xem các mẫu máy" only announces the next topic. "Biết cần 16GB RAM và pin 10 tiếng thì đã loại được phần lớn máy, nên phần này chỉ so các mẫu đạt cả hai mức đó" carries a result forward. Use only facts found in research.
+5. **Conclusion** gets a `> Mạch:` line too: which starting problem it returns to and what the reader should do next. FAQs need none, since they hold only side questions.
+
+Test before delivering:
+- **Swap test**: if two neighboring H2s could trade places and nothing breaks, the link is missing. Reorder, merge, or rewrite them. (Parallel H3s such as product picks are exempt.)
+- **Read-through test**: read only the through-line and the `> Mạch:` lines in order. They should sound like one short explanation.
+- **FAQ test**: an H2 that is a standalone question with no tie to its neighbors belongs in FAQs, or out of the outline.
+
 ## 4. Title
 
 - Contains the main keyword **exactly** as given (same word order).
@@ -82,16 +97,20 @@ Write the explanations in Vietnamese, outside the outline. Use this order:
 1. **Research finding** (Vietnamese, short bullets): which pages were read (with URLs), the dominant structure, gaps, and any important warnings / misconceptions / conflicting opinions.
 2. **Phân loại sub keyword** (Vietnamese): one line per sub keyword → gộp or tách H2, with the reason.
 3. **Title options** (Vietnamese reasoning, English titles).
-4. **Outline** in a code block, exactly this format (label every heading with `H2:` / `H3:`, no bullets or `*` before H3s):
+4. **Mạch bài** (Vietnamese): the through-line in one sentence.
+5. **Outline** in a code block, exactly this format (label every heading with `H2:` / `H3:`, no bullets or `*` before H3s, `> Mạch:` notes directly under their H2). The notes guide the writer: `seo-article` applies `>` notes and never prints them.
 
 ```
 Title: How to Unsilence Notifications on iPhone
 H2: Check the Basics First
+> Mạch: Mở bài nêu tình huống lỡ thông báo dù máy vẫn bật. Phần này kiểm tra các cài đặt chung làm im cả máy, đi từ nút gạt bên ngoài vào cài đặt bên trong. Nếu cả máy đã có tiếng mà vẫn lỡ, lỗi nằm ở từng người hoặc từng app.
 H3: Ring/Silent Switch
 H3: Volume and Sound Settings
 H3: Do Not Disturb or Focus Mode
 H2: How to Unsilence Notifications for a Specific Contact
+> Mạch: Cài đặt chung đã ổn nên thu hẹp dần, bắt đầu từ trường hợp chỉ một người bị im. Nếu mọi người trong cùng một app đều im thì phải xử lý ở cấp app.
 H2: How to Unsilence Notifications for a Specific App
+> Mạch: Nối tiếp trường hợp cả app bị im, đi theo thứ tự thao tác trong Settings. Đến đây người đọc đã rà đủ ba cấp: cả máy, từng người, từng app.
 H3: Step 1: Go to Settings and Tap Notifications
 H3: Step 2: Select the App
 H3: Step 3: Turn On Allow Notifications and Sounds
@@ -101,9 +120,10 @@ H3: Does Sleep Focus Silence Notifications Differently Than Do Not Disturb?
 H3: Is It Possible to Unsilence Just One Focus Mode Without Turning Off All of Them?
 H3: Why Do I Still Miss Notifications Even With Sound On?
 H2: Conclusion
+> Mạch: Quay lại nỗi lo lỡ thông báo ở mở bài, chốt thứ tự kiểm tra từ cả máy đến từng app.
 ```
 
 (This is a format example only. Do not reuse its structure.)
 
-5. Save the final outline (title + outline block + main/sub keywords) to `outlines/<keyword-slug>.md` so later outlines can be checked for variety.
-6. End with exactly: **Bạn muốn viết content phần nào trước?**
+6. Save the final outline (title + through-line + outline block with its `> Mạch:` notes + main/sub keywords) to `outlines/<keyword-slug>.md` so later outlines can be checked for variety.
+7. End with exactly: **Bạn muốn viết content phần nào trước?**

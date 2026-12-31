@@ -48,13 +48,24 @@ Never draft any heading or title before this step is done. Do not outline from m
 
 FAQ questions come from Google's "People also ask" (PAA) box for the main keyword, as a US searcher sees it:
 
-1. **US VPN.** Check the exit country with `curl -s https://ipinfo.io/country`. If it is not `US`, connect the VPN on this Mac (Urban VPN Desktop: `scutil --nc start "Urban VPN Desktop"`, or the app with a US server) and check again. If it still is not `US`, ask the user to switch it on.
-2. **Incognito window.** Search in a Chrome incognito window, not the user's signed-in profile. If the browser tools cannot reach an incognito window, ask the user to open one and allow the extension in incognito.
-3. Open `https://www.google.com/search?q=<main keyword>&gl=us&hl=en`. Copy the PAA questions word for word. Click a few open to load more, until there are about 8 to 12.
-4. Keep the 3 to 5 that the body does not cover (see the FAQ rule in section 3).
-5. Disconnect the VPN afterwards only if you connected it.
+The user has approved doing all of this without asking. Run it for every outline:
 
-If Google shows a CAPTCHA, ask the user to solve it. If the VPN, incognito, or PAA box is not available, say so and ask the user to paste the PAA questions. Never invent questions or present questions from another source as PAA.
+1. Run `.claude/skills/seo-outline/scripts/us_incognito.sh start`. It connects the VPN, checks that the exit country is US, and brings a Chrome incognito window to the front (it opens one if needed).
+2. Right after that, call `mcp__chrome__new_tab` without a url (Claude Code Chrome Bridge). The tab opens in the front window, so it lands in the incognito one. Confirm it before searching, since the user may have clicked another window:
+   `osascript -e 'tell application "Google Chrome" to return id of tabs of (windows whose mode is "incognito")'`
+   The tab id must be in that list. If not, close the tab and repeat from step 1.
+3. `mcp__chrome__navigate` that tab to `https://www.google.com/search?q=<main keyword>&gl=us&hl=en`.
+4. Read the questions with `mcp__chrome__javascript_eval`. This clicks a few open so Google loads more:
+
+```js
+(async()=>{const get=()=>[...new Set([...document.querySelectorAll('.related-question-pair')].map(e=>e.getAttribute('data-q')||e.innerText.split('\n')[0]))];for(let i=0;i<4;i++){const p=document.querySelectorAll('.related-question-pair')[i];const b=p&&p.querySelector('[role=button],[aria-expanded]');if(b){b.click();await new Promise(r=>setTimeout(r,1500));}}return JSON.stringify({url:location.href,hasPAA:/People also ask/i.test(document.body.innerText),questions:get()})})()
+```
+
+   Aim for about 8 to 12 questions. Run it again or search a sub keyword for more. If the list is empty but `hasPAA` is true, Google changed its page: read it with `mcp__chrome__get_page_text`.
+5. Keep the 3 to 5 that the body does not cover (see the FAQ rule in section 3).
+6. For several keywords, reuse the same tab. When all are done, close the tab and run `us_incognito.sh stop`, also when a step failed.
+
+When something blocks, tell the user exactly what to do: country not US → pick United States in the Urban VPN app; tab never lands in incognito → turn on "Allow in Incognito" for Claude Code Chrome Bridge in `chrome://extensions`; CAPTCHA → ask the user to solve it, never solve it. As a last resort ask the user to paste the PAA questions. Never invent questions or present questions from another source as PAA.
 
 ## 2. Sub keyword analysis
 

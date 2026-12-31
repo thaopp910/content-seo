@@ -128,6 +128,16 @@ def main():
     print(f"External links: {len(links)} (max {args.max_links})")
     if len(links) > args.max_links:
         fails.append(f"Too many external links ({len(links)})")
+    if not links:
+        fails.append("No external link (need 1 to a study, research, or news page)")
+    for url in links:
+        print(f"  {url}")
+        if re.search(r"\.pdf(?:[?#]|$)", url, re.I):
+            fails.append(f"External link is a PDF, link the web page instead: {url}")
+        if re.search(r"//blog\.|/blogs?/|medium\.com|\.blogspot\.|\.wordpress\.com|\.substack\.com", url, re.I):
+            fails.append(f"External link is a blog: {url}")
+        if "wikipedia.org" in url:
+            print("  WARN: Wikipedia is a last resort (PBN sites, non-academic topics, no study or news found)")
 
     if "—" in text or "–" in text:
         fails.append("Contains em dash or en dash")

@@ -109,8 +109,11 @@ The density stays at 1%. What changes is *where* the uses go. Past articles cram
 - State only facts confirmed in the research step (menu paths, OS versions, prices as ranges). Drop any claim you could not verify.
 
 **External links**
-- Add exactly 1 external link to an authoritative source (Wikipedia or an official vendor page). Anchor it on the relevant term. Mention other tools by name without linking.
-- Prefer a URL you are certain of (Wikipedia is safest). Do not link to competitors' blogs.
+- Add exactly 1 external link, anchored on the claim or term it supports. Mention other tools and brands by name without linking.
+- **Link to a study, research, or news.** Search for it on purpose: PubMed/PMC, journals, university or government research pages, then established news outlets. The page must really support the sentence it is linked from, so open and read it first.
+- **Never link to a competitor or a blog post with the same search intent as the article** (another "best...", "how to...", or "near me" page on the topic), however authoritative it looks. If the page could rank for our keyword, do not link it.
+- **Never link to a `.pdf` URL.** Link the study's normal web page (abstract or full text) instead.
+- **Wikipedia is a last resort**, only for the PBN sites (Vanity, HealthiestCities, Botlanta) on a non-academic topic, after a real search finds no fitting study or news. Tell the user when you use it and why.
 
 **Structure**
 1. Meta description at the very top, before the H1, written as `> Meta description: ...`. Max 160 characters, includes the exact main keyword, and works as a one-line pitch of the article.
@@ -136,7 +139,7 @@ The density stays at 1%. What changes is *where* the uses go. Past articles cram
    - "forced in as a noun": rewrite the sentence with a frame like "if you want to know how to...", or drop that use and place it elsewhere.
 4. Finally, read the intro and the first H2 aloud. If the keyword shows up more than twice in the first ~150 words, thin it out.
 
-See `references/example-article.md` for an article that passes all the rules.
+See `references/example-article.md` for an article that shows the writing rules (its Wikipedia link is older than the external link rule above, so do not copy that part).
 
 ## 5. Add images
 
@@ -187,5 +190,6 @@ This writes `articles/<slug>.html`, copies it to the macOS clipboard as rich tex
 Reply in the user's language (usually Vietnamese) with:
 - That the article is on the clipboard, ready to paste into Google Docs, plus the file paths (article and both image files).
 - If another site has the same keyword: how this version differs in angle and ideas, plus the overlap result.
+- The external link: URL, what kind of source it is (study, research, news), and what it supports.
 - Checker results: total words, main keyword count and density, words per H2.
 - Any trade-off made (e.g. H2s under 200 words because of the word cap) and the main sources used. Flag any fact where sources disagreed.

@@ -22,6 +22,8 @@ Read these from the user's message. Use the defaults when something is missing; 
 
 Notes written inside the outline (often in Vietnamese, e.g. `> H2 viết dạng câu hỏi`) are rules. Apply them, never print them in the article.
 
+**The approved outline comes first.** If the user did not paste one, read the **Outlines** cell (column K) and **Note for Outlines** (column L) of the keyword's row in that site's tab of the keyword sheet (see `wp-publish` step 3b for access). Follow its title, H2/H3s, order, and bullet notes. Only two changes are allowed without asking: turning an H2 into a question, and merging an H2 that repeats another section. Report every merge to the user.
+
 ## 2. Research before writing
 
 Always research before writing a single line. Never write from memory alone.
@@ -38,7 +40,7 @@ Always research before writing a single line. Never write from memory alone.
 The sites share keywords. Copying, or rewording an existing version, is not allowed. The **ideas** must differ, not just the wording.
 
 1. Before drafting, run `find articles outlines output -name '*<slug>*'` and look for close variants of the keyword too. If the user says another site has it live, read that page.
-2. If a version exists, read it in full and list its angle, main points, examples, tables, and recommendations. Then write a plan with a different angle and mostly different points. If the outline given is close to the other version's, tell the user and propose changes before writing.
+2. If a version exists, read it in full and list its angle, main points, examples, tables, and recommendations. Then write a plan with a different angle and mostly different points. **An approved outline stays as it is**: keep its title, sections, and order, and put the difference into the content (examples, reasoning, criteria, data, tables, advice). Never swap in your own structure. If the outline itself is close to the other version's, tell the user and propose changes before writing.
 3. Write from fresh research, never with the old article as the base. Intro, examples, tables, tips, FAQ questions, conclusion, meta description, and both photos must all be new. Shared must-have facts (a price, an official step) stay accurate, but explain them through the new angle.
 4. **Never overwrite the other version.** Save this one as `articles/<site>/<slug>.md`, with images in `articles/<site>/images/` (same file names). Use that path in every later command.
 5. After drafting, run:

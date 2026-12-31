@@ -11,6 +11,25 @@ Turn a main keyword + sub keywords into a researched outline the user can hand t
 
 - **Main keyword**: required. Ask if missing.
 - **Sub keyword(s)**: optional, may be several.
+- **Site**: which website the article is for. Needed when the keyword is used on more than one site (see below).
+
+### Same keyword on another site
+
+Several sites share keywords. Before researching, look for an earlier version of the same keyword (or a close variant with the same intent):
+
+```bash
+find outlines articles output -name '*<main words of the keyword>*'
+```
+
+Also ask or check whether another site has it live but not in this repo. If a version exists, read its outline and article in full, then build a **different article, not a reworded one**:
+
+- **Different angle**: change the reader, situation, or main question it is built around (e.g. first-time buyer vs. someone replacing an old one; cheapest way vs. fastest way). Pick an angle that still satisfies the search intent and suits the site.
+- **Different ideas**: at least half of the body H2s cover points the other version does not have. Where both must cover the same must-have topic, use different reasoning, examples, criteria, and depth.
+- **Different skeleton, title hook, and FAQ questions**. Reordering or renaming the same H2s does not count.
+- Facts stay true. Never change or invent a fact just to look different.
+- If research offers no honest second angle, tell the user instead of delivering a near copy.
+
+Report it in the output under **Khác bản site kia**: the other version's angle, this version's angle, and which ideas are new.
 
 ## 1. Research first (mandatory, real, not from memory)
 
@@ -97,7 +116,7 @@ Write the explanations in Vietnamese, outside the outline. Use this order:
 1. **Research finding** (Vietnamese, short bullets): which pages were read (with URLs), the dominant structure, gaps, and any important warnings / misconceptions / conflicting opinions.
 2. **Phân loại sub keyword** (Vietnamese): one line per sub keyword → gộp or tách H2, with the reason.
 3. **Title options** (Vietnamese reasoning, English titles).
-4. **Mạch bài** (Vietnamese): the through-line in one sentence.
+4. **Mạch bài** (Vietnamese): the through-line in one sentence. If another site has the same keyword, add **Khác bản site kia** here (section 0).
 5. **Outline** in a code block, exactly this format (label every heading with `H2:` / `H3:`, no bullets or `*` before H3s, `> Mạch:` notes directly under their H2). The notes guide the writer: `seo-article` applies `>` notes and never prints them.
 
 ```
@@ -125,5 +144,5 @@ H2: Conclusion
 
 (This is a format example only. Do not reuse its structure.)
 
-6. Save the final outline (title + through-line + outline block with its `> Mạch:` notes + main/sub keywords) to `outlines/<keyword-slug>.md` so later outlines can be checked for variety.
+6. Save the final outline (title + through-line + outline block with its `> Mạch:` notes + main/sub keywords) to `outlines/<keyword-slug>.md` so later outlines can be checked for variety. If that file already belongs to another site, never overwrite it: save to `outlines/<site>/<keyword-slug>.md`.
 7. End with exactly: **Bạn muốn viết content phần nào trước?**

@@ -45,6 +45,11 @@ HealthiestCities), so never guess the site from the topic.
 - No site named: in step 3b's sheet read, look for the article's main keyword in every `sites` tab
   among rows that are not Live yet. If exactly one tab has it, use that site. Otherwise ask.
 
+**Same keyword on two sites:** each site has its own article. If `articles/<site>/<slug>.md` exists for this
+site, use it, with `articles/<site>/images/`, wherever a step says `articles/<slug>...`. Never publish
+one site's article on another. If only another site's version exists, stop and say a new one must be written
+with `seo-article` (section 2b).
+
 Every later step uses that host as `<site>`, and passes `--site <host>` to `prepare_post.py`.
 
 ## 1. Prepare the article

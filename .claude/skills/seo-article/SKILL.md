@@ -33,6 +33,20 @@ Always research before writing a single line. Never write from memory alone.
 5. If research cannot confirm a fact, leave it out or phrase it generally. Do not guess.
 6. After drafting, do a fact-check pass: go through every specific claim in the draft and match it to a source in the list. Fix or remove anything that does not match. Accuracy matters more than word count.
 
+## 2b. Same keyword on another site: write a different article
+
+The sites share keywords. Copying, or rewording an existing version, is not allowed. The **ideas** must differ, not just the wording.
+
+1. Before drafting, run `find articles outlines output -name '*<slug>*'` and look for close variants of the keyword too. If the user says another site has it live, read that page.
+2. If a version exists, read it in full and list its angle, main points, examples, tables, and recommendations. Then write a plan with a different angle and mostly different points. If the outline given is close to the other version's, tell the user and propose changes before writing.
+3. Write from fresh research, never with the old article as the base. Intro, examples, tables, tips, FAQ questions, conclusion, meta description, and both photos must all be new. Shared must-have facts (a price, an official step) stay accurate, but explain them through the new angle.
+4. **Never overwrite the other version.** Save this one as `articles/<site>/<slug>.md`, with images in `articles/<site>/images/` (same file names). Use that path in every later command.
+5. After drafting, run:
+   ```bash
+   python3 .claude/skills/seo-article/scripts/check_overlap.py <new.md> <other version .md or .html>
+   ```
+   Rewrite until it passes. The script only catches copied wording, so also compare section by section: if a section makes the same points in the same order as the other version, replace its content.
+
 ## 3. Writing rules
 
 **Headings**
@@ -172,5 +186,6 @@ This writes `articles/<slug>.html`, copies it to the macOS clipboard as rich tex
 
 Reply in the user's language (usually Vietnamese) with:
 - That the article is on the clipboard, ready to paste into Google Docs, plus the file paths (article and both image files).
+- If another site has the same keyword: how this version differs in angle and ideas, plus the overlap result.
 - Checker results: total words, main keyword count and density, words per H2.
 - Any trade-off made (e.g. H2s under 200 words because of the word cap) and the main sources used. Flag any fact where sources disagreed.
